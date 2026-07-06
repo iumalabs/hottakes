@@ -1,0 +1,35 @@
+name = "hottakes"
+main = "src/index.ts"
+compatibility_date = "2026-06-01"
+
+# Static assets (CSS, client JS, doodles). Matching paths are served before the Worker.
+[assets]
+directory = "assets"
+binding = "ASSETS"
+
+[ai]
+binding = "AI"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "hottakes-db"
+database_id = "5b9cd132-77d2-417d-b8b5-a8a82ef99f0d"
+
+[[kv_namespaces]]
+binding = "KV"
+id = "be8d19e505d24b83baa69add276497f9"
+
+[triggers]
+crons = ["0 0 * * *"]
+
+[vars]
+# Turnstile test site key (always passes). Replace with the real key in production.
+TURNSTILE_SITE_KEY = "1x00000000000000000000AA"
+# Cloudflare Zero Trust team domain, e.g. "myteam" for myteam.cloudflareaccess.com.
+# Required for /admin JWT verification (together with the ADMIN_ACCESS_AUD secret).
+ACCESS_TEAM_DOMAIN = ""
+# AI Gateway name; all Workers AI calls are routed through it when it exists.
+AI_GATEWAY = "hottakes-gw"
+
+[observability]
+enabled = true
