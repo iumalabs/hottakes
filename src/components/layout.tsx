@@ -73,6 +73,7 @@ export function Layout(o: LayoutProps) {
         <link rel="icon" href={FAVICON} />
       </head>
       <body data-lang={lang}>
+        <div class="ua-flag" aria-hidden="true"></div>
         <div class="topbar">
           <div class="ticker" aria-hidden="true">
             <div class="ticker-track">

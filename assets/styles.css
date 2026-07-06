@@ -626,6 +626,46 @@ main {
 
 /* ---------- gloss & motion ---------- */
 
+/* small blurred waving Ukrainian flag, top-left corner (decorative) */
+.ua-flag {
+  position: fixed;
+  top: 52px;
+  left: 26px;
+  width: 84px;
+  height: 54px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #005bbb 0%, #005bbb 50%, #ffd500 50%,
+    #ffd500 100%);
+  filter: blur(7px) saturate(0.9);
+  opacity: 0.55;
+  pointer-events: none;
+  z-index: 5;
+  transform-origin: left center;
+  animation: flag-wave 5s ease-in-out infinite;
+}
+@keyframes flag-wave {
+  0%,
+  100% {
+    transform: skewY(3deg) scaleX(1);
+  }
+  25% {
+    transform: skewY(-2.5deg) scaleX(0.97);
+  }
+  50% {
+    transform: skewY(2deg) scaleX(1.02);
+  }
+  75% {
+    transform: skewY(-3deg) scaleX(0.98);
+  }
+}
+@media (max-width: 700px) {
+  .ua-flag {
+    width: 56px;
+    height: 36px;
+    left: 12px;
+  }
+}
+
 /* pulsing neon glow on the masthead */
 .brand .glow {
   animation: glow-pulse 4.5s ease-in-out infinite;
@@ -726,6 +766,7 @@ main > *:nth-child(n + 4) {
   .brand .glow,
   .doodle svg,
   .vote-bar::after,
+  .ua-flag,
   main > * {
     animation: none;
   }
