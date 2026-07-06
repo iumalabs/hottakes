@@ -1,0 +1,129 @@
+/**
+ * Strict parsers for every AI output. Models occasionally wrap JSON in
+ * fences or prose; extractJson() recovers the first JSON object, then each
+ * parser validates the shape and throws on anything unexpected.
+ */
+
+export function extractJson(text: string): Record<string, unknown> {
+  const start = text.indexOf("{");
+  const end = text.lastIndexOf("}");
+  if (start === -1 || end === -1 || end <= start) {
+    throw new Error("no JSON object in model output");
+  }
+  const parsed = JSON.parse(text.slice(start, end + 1));
+  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+    throw new Error("model output is not a JSON object");
+  }
+  return parsed as Record<string, unknown>;
+}
+
+function str(obj: Record<string, unknown>, key: string, maxLen = 4000): string {
+  const v = obj[key];
+  if (typeof v !== "string" || !v.trim()) {
+    throw new Error(`missing/empty string field: ${key}`);
+  }
+  return v.trim().slice(0, maxLen);
+}
+
+export interface ClusterResult {
+  story_title: string;
+  item_indices: number[];
+}
+
+export function parseCluster(text: string, itemCount: number): ClusterResult {
+  const obj = extractJson(text);
+  const title = str(obj, "story_title", 300);
+  const raw = obj.item_indices;
+  if (!Array.isArray(raw)) throw new Error("item_indices is not an array");
+  const indices = [
+    ...new Set(
+      raw.filter((n): n is number =>
+        typeof n === "number" && Number.isInteger(n)
+      )
+        .filter((n) => n >= 0 && n < itemCount),
+    ),
+  ];
+  if (indices.length === 0) {
+    throw new Error("item_indices has no valid indices");
+  }
+  return { story_title: title, item_indices: indices };
+}
+
+export interface IssueTakes {
+  headline_en: string;
+  headline_ru: string;
+  skeptic_en: string;
+  skeptic_ru: string;
+  optimist_en: string;
+  optimist_ru: string;
+  analyst_en: string;
+  analyst_ru: string;
+}
+
+const TAKE_FIELDS = [
+  "headline_en",
+  "headline_ru",
+  "skeptic_en",
+  "skeptic_ru",
+  "optimist_en",
+  "optimist_ru",
+  "analyst_en",
+  "analyst_ru",
+] as const;
+
+export function parseIssueTakes(text: string): IssueTakes {
+  const obj = extractJson(text);
+  const out = {} as Record<string, string>;
+  for (const f of TAKE_FIELDS) out[f] = str(obj, f);
+  return out as unknown as IssueTakes;
+}
+
+export interface PredictionText {
+  text_en: string;
+  text_ru: string;
+}
+
+export function parsePrediction(text: string): PredictionText {
+  const obj = extractJson(text);
+  return {
+    text_en: str(obj, "text_en", 600),
+    text_ru: str(obj, "text_ru", 600),
+  };
+}
+
+export interface Verdict {
+  status: "hit" | "miss" | "unverifiable";
+  verdict_en: string;
+  verdict_ru: string;
+}
+
+export function parseVerdict(text: string): Verdict {
+  const obj = extractJson(text);
+  const status = obj.status;
+  if (status !== "hit" && status !== "miss" && status !== "unverifiable") {
+    throw new Error(`invalid verdict status: ${String(status)}`);
+  }
+  return {
+    status,
+    verdict_en: str(obj, "verdict_en", 600),
+    verdict_ru: str(obj, "verdict_ru", 600),
+  };
+}
+
+export interface RoastResult {
+  roast: string;
+  score: number;
+  safe: boolean;
+}
+
+export function parseRoast(text: string): RoastResult {
+  const obj = extractJson(text);
+  const roast = str(obj, "roast", 1500);
+  let score = obj.score;
+  if (typeof score === "string") score = parseInt(score, 10);
+  if (typeof score !== "number" || isNaN(score)) {
+    throw new Error("missing score");
+  }
+  const safe = obj.safe !== false;
+  return { roast, score: Math.max(0, Math.min(10, Math.round(score))), safe };
+}
