@@ -1,13 +1,44 @@
-import type { Env, Issue, Roast } from "../../types.ts";
-import type { OracleStats } from "../../lib/d1.ts";
-import { esc } from "../../lib/html.ts";
+import { Hono } from "hono";
+import type { AppEnv } from "../context.ts";
+import type { Env, Issue, Roast } from "../types.ts";
+import type { OracleStats } from "../lib/d1.ts";
+import { getIssueByDate, getOracleStats, getRoast } from "../lib/d1.ts";
+import { isValidIsoDate } from "../lib/i18n.ts";
+import { esc } from "../lib/html.ts";
 
 /**
  * OG images rendered in-Worker (workers-og / Satori). PNGs are cached in KV
- * for 7 days under og:{key}.
+ * for 7 days under og:{key}. These templates are Satori-flavored HTML strings
+ * (Satori consumes HTML, not JSX components), so they stay string-based.
  */
 
 const OG_TTL = 604800;
+
+export const og = new Hono<AppEnv>();
+
+og.get("/issue/:file", async (c) => {
+  const date = (c.req.param("file") ?? "").replace(/\.png$/, "");
+  if (!isValidIsoDate(date)) return c.notFound();
+  const issue = await getIssueByDate(c.env, date);
+  if (!issue) return c.notFound();
+  return renderOg(c.env, `issue:${date}`, issueOgHtml(issue));
+});
+
+og.get("/roast/:file", async (c) => {
+  const id = (c.req.param("file") ?? "").replace(/\.png$/, "");
+  const roast = await getRoast(c.env, id);
+  if (!roast || !roast.visible) return c.notFound();
+  return renderOg(c.env, `roast:${id}`, roastOgHtml(roast));
+});
+
+og.get("/oracle.png", async (c) => {
+  const stats = await getOracleStats(c.env);
+  return renderOg(
+    c.env,
+    `oracle:${stats.hits}-${stats.misses}-${stats.pending}`,
+    oracleOgHtml(stats),
+  );
+});
 
 async function loadFont(
   env: Env,
@@ -128,5 +159,3 @@ export function oracleOgHtml(stats: OracleStats): string {
   <div style="display: flex; font-family: 'JetBrains Mono'; font-size: 24px; color: #8FA3C8;">// the oracle asked us not to publish its record. we publish it. · hottakes.dev</div>
 </div>`;
 }
-
-export { renderOg };

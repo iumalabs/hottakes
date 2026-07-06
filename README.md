@@ -14,8 +14,8 @@ English is the primary locale (`/`), Russian is a translation (`/ru/...`).
 
 ## Stack
 
-- **Cloudflare Workers** — single Worker: Hono routing, SSR HTML (template
-  literals), API, cron, OG images
+- **Cloudflare Workers** — single Worker: Hono routing + hono/jsx SSR
+  components, API, cron, OG images
 - **Workers AI** via **AI Gateway** (`hottakes-gw`) — issue generation + roasts
 - **D1** (`hottakes-db`) — issues, predictions, roasts, votes, bets, harvest,
   cron log
@@ -143,9 +143,15 @@ everywhere).
 
 ## Architecture notes
 
-- **Routing** — [Hono](https://hono.dev) (`src/index.ts`); a small `bilingual()`
-  helper registers every page under both `/x` (EN) and `/ru/x` (RU), so both
-  locales are crawlable, shareable URLs.
+- **Routing** — [Hono](https://hono.dev) with feature sub-routers
+  (`src/routes/`: pages, api, og, admin) mounted in `src/index.ts`; a small
+  `bilingual()` helper registers every page under both `/x` (EN) and `/ru/x`
+  (RU), so both locales are crawlable, shareable URLs. Security headers via
+  `hono/secure-headers`.
+- **Rendering** — server-side JSX components (`hono/jsx`, React-compatible API,
+  auto-escaping) in `src/components/` and `src/pages/`; no client-side React —
+  the browser layer is a thin vanilla `assets/client.js`. OG image templates
+  stay as Satori-flavored HTML strings.
 - **Daily pipeline** (`src/pipeline/run.ts`), idempotent per date, every step
   logged to `cron_log`:
   1. `harvest` — fetch/parse RSS+Atom defensively; replace today's rows; prune
@@ -214,12 +220,12 @@ wrangler.toml       bindings: AI, DB (D1), KV, assets, cron 0 0 * * *
 migrations/         D1 schema
 scripts/seed.sql    demo data for local dev
 src/
-  index.ts          Hono app: fetch + scheduled entrypoints, routes
+  index.ts          Hono app: fetch + scheduled entrypoints, middleware
+  routes/           pages, api (roast/vote/bet/health), og, admin sub-routers
+  components/       hono/jsx SSR components (layout, sections, doodles)
+  pages/            page components (issue, archive, oracle, roast, admin)
   pipeline/         harvest, cluster, generate, predict, verify, run, parsers
   ai/               model ids, prompts, gateway helper
-  http/pages/       SSR templates (layout, home, archive, oracle, roast, admin, doodles)
-  http/api/         roast, vote/bet, health
-  http/og/          workers-og templates + KV cache
   lib/              d1, kv, cookies, turnstile, access-jwt, i18n, rss, html
   content/i18n.ts   EN/RU UI strings (the only file containing Russian)
 assets/             styles.css, client.js (served via Workers Assets)
