@@ -1,4 +1,4 @@
-import type { RouteCtx } from "../../lib/router.ts";
+import type { AppContext } from "../context.ts";
 import { jsonResponse, stripControl } from "../../lib/html.ts";
 import { getOrCreateUid } from "../../lib/cookies.ts";
 import { verifyTurnstile } from "../../lib/turnstile.ts";
@@ -14,8 +14,9 @@ import type { Lang } from "../../types.ts";
 const GLOBAL_DAILY_CAP = 500;
 const PER_VISITOR_HOURLY = 5;
 
-export async function handleRoast(c: RouteCtx): Promise<Response> {
-  const { env, req } = c;
+export async function handleRoast(c: AppContext): Promise<Response> {
+  const env = c.env;
+  const req = c.req.raw;
   let body: { text?: string; lang?: string; turnstileToken?: string };
   try {
     body = await req.json();
@@ -85,7 +86,8 @@ export async function handleRoast(c: RouteCtx): Promise<Response> {
       { role: "user", content: roastUser(text, lang) },
     ], { maxTokens: 500, temperature: 0.85 });
     roast = parseRoast(raw);
-  } catch {
+  } catch (e) {
+    console.error("roast generation failed", e);
     return jsonResponse(
       { error: "ai", message: t(lang, "roast.error") },
       502,

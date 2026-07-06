@@ -1,5 +1,10 @@
-import type { Env, ExecutionContext, ScheduledController } from "./types.ts";
-import { Router } from "./lib/router.ts";
+import { Hono } from "hono";
+import type {
+  Env,
+  ExecutionContext,
+  Lang,
+  ScheduledController,
+} from "./types.ts";
 import { htmlResponse, jsonResponse } from "./lib/html.ts";
 import { isValidIsoDate } from "./lib/i18n.ts";
 import {
@@ -30,62 +35,79 @@ import {
   roastOgHtml,
 } from "./http/og/og.ts";
 import { runDailyPipeline } from "./pipeline/run.ts";
+import type { AppContext, AppEnv } from "./http/context.ts";
 
-const router = new Router();
+const app = new Hono<AppEnv>();
 
-// Pages (each also reachable under /ru/... via the router's lang stripping)
-router.get("/", async (c) =>
+type PageHandler = (c: AppContext, lang: Lang) => Promise<Response> | Response;
+
+/** Register a page under both locales: "/x" (EN) and "/ru/x" (RU). */
+function bilingual(path: string, handler: PageHandler): void {
+  app.get(path, (c) => handler(c, "en"));
+  if (path === "/") {
+    app.get("/ru", (c) => handler(c, "ru"));
+    app.get("/ru/", (c) => handler(c, "ru"));
+  } else {
+    app.get(`/ru${path}`, (c) => handler(c, "ru"));
+  }
+}
+
+/* ---------- pages ---------- */
+
+bilingual("/", async (c, lang) =>
   htmlResponse(
-    await renderIssuePage(c.env, c.lang, await getLatestIssue(c.env), {
+    await renderIssuePage(c.env, lang, await getLatestIssue(c.env), {
       path: "/",
       withRoast: true,
     }),
   ));
 
-router.get("/issue/:date", async (c) => {
-  const date = c.params.date;
-  if (!isValidIsoDate(date)) return notFound(c.lang);
+bilingual("/issue/:date", async (c, lang) => {
+  const date = c.req.param("date") ?? "";
+  if (!isValidIsoDate(date)) return notFound(lang);
   const issue = await getIssueByDate(c.env, date);
-  if (!issue) return notFound(c.lang);
+  if (!issue) return notFound(lang);
   return htmlResponse(
-    await renderIssuePage(c.env, c.lang, issue, {
+    await renderIssuePage(c.env, lang, issue, {
       path: `/issue/${date}`,
       withRoast: false,
     }),
   );
 });
 
-router.get(
+bilingual(
   "/archive",
-  async (c) => htmlResponse(await renderArchive(c.env, c.lang)),
+  async (c, lang) => htmlResponse(await renderArchive(c.env, lang)),
 );
-router.get(
+bilingual(
   "/oracle",
-  async (c) => htmlResponse(await renderOracle(c.env, c.lang)),
+  async (c, lang) => htmlResponse(await renderOracle(c.env, lang)),
 );
 
-router.get("/roast/:id", async (c) => {
-  const roast = await getRoast(c.env, c.params.id);
-  if (!roast || !roast.visible) return notFound(c.lang);
-  return htmlResponse(await renderRoastPage(c.env, c.lang, roast));
+bilingual("/roast/:id", async (c, lang) => {
+  const roast = await getRoast(c.env, c.req.param("id") ?? "");
+  if (!roast || !roast.visible) return notFound(lang);
+  return htmlResponse(await renderRoastPage(c.env, lang, roast));
 });
 
-// APIs
-router.post("/api/roast", handleRoast);
-router.post("/api/vote", handleVote);
-router.post("/api/bet", handleBet);
-router.get("/api/health", handleHealth);
+/* ---------- APIs ---------- */
 
-// Feeds & sitemap
-router.get(
+app.post("/api/roast", handleRoast);
+app.post("/api/vote", handleVote);
+app.post("/api/bet", handleBet);
+app.get("/api/health", handleHealth);
+
+/* ---------- feeds & sitemap ---------- */
+
+bilingual(
   "/rss.xml",
-  async (c) =>
-    new Response(issuesRss(c.lang, await listIssues(c.env, 30)), {
+  async (c, lang) =>
+    new Response(issuesRss(lang, await listIssues(c.env, 30)), {
       headers: { "Content-Type": "application/rss+xml; charset=utf-8" },
     }),
 );
 
-router.get("/sitemap.xml", async (c) => {
+app.get("/sitemap.xml", async (c) => {
   const [issues, roasts] = await Promise.all([
     listIssues(c.env, 1000),
     listVisibleRoasts(c.env),
@@ -98,23 +120,24 @@ router.get("/sitemap.xml", async (c) => {
   );
 });
 
-// OG images
-router.get("/og/issue/:file", async (c) => {
-  const date = c.params.file.replace(/\.png$/, "");
-  if (!isValidIsoDate(date)) return notFound(c.lang);
+/* ---------- OG images ---------- */
+
+app.get("/og/issue/:file", async (c) => {
+  const date = (c.req.param("file") ?? "").replace(/\.png$/, "");
+  if (!isValidIsoDate(date)) return notFound("en");
   const issue = await getIssueByDate(c.env, date);
-  if (!issue) return notFound(c.lang);
+  if (!issue) return notFound("en");
   return renderOg(c.env, `issue:${date}`, issueOgHtml(issue));
 });
 
-router.get("/og/roast/:file", async (c) => {
-  const id = c.params.file.replace(/\.png$/, "");
+app.get("/og/roast/:file", async (c) => {
+  const id = (c.req.param("file") ?? "").replace(/\.png$/, "");
   const roast = await getRoast(c.env, id);
-  if (!roast || !roast.visible) return notFound(c.lang);
+  if (!roast || !roast.visible) return notFound("en");
   return renderOg(c.env, `roast:${id}`, roastOgHtml(roast));
 });
 
-router.get("/og/oracle.png", async (c) => {
+app.get("/og/oracle.png", async (c) => {
   const stats = await getOracleStats(c.env);
   return renderOg(
     c.env,
@@ -123,54 +146,35 @@ router.get("/og/oracle.png", async (c) => {
   );
 });
 
-// Admin (Cloudflare Access JWT verified on every request)
-router.get(
-  "/admin",
-  async (c) => (await requireAccess(c)) ?? adminDashboard(c),
-);
-router.post(
+/* ---------- admin (Cloudflare Access JWT verified on every request) ---------- */
+
+app.get("/admin", async (c) => (await requireAccess(c)) ?? adminDashboard(c));
+app.post(
   "/admin/:action",
   async (c) => (await requireAccess(c)) ?? adminAction(c),
 );
 
-function notFound(lang: "en" | "ru"): Response {
+/* ---------- fallbacks ---------- */
+
+function notFound(lang: Lang): Response {
   return htmlResponse(renderNotFound(lang), 404);
 }
 
-export default {
-  async fetch(
-    req: Request,
-    env: Env,
-    ctx: ExecutionContext,
-  ): Promise<Response> {
-    const url = new URL(req.url);
-    try {
-      const m = router.match(req.method, url.pathname);
-      if (m) {
-        return await m.handler({
-          req,
-          env,
-          ctx,
-          url,
-          params: m.params,
-          lang: m.lang,
-        });
-      }
-      // Fall through to static assets (styles.css, client.js, doodles).
-      const asset = await env.ASSETS.fetch(req);
-      if (asset.status !== 404) return asset;
-      return notFound(url.pathname.startsWith("/ru") ? "ru" : "en");
-    } catch (e) {
-      console.error("unhandled error", e);
-      return jsonResponse({ error: "internal error" }, 500);
-    }
-  },
+app.notFound((c) => notFound(c.req.path.startsWith("/ru") ? "ru" : "en"));
 
-  async scheduled(
+app.onError((err, _c) => {
+  console.error("unhandled error", err);
+  return jsonResponse({ error: "internal error" }, 500);
+});
+
+export default {
+  fetch: app.fetch,
+
+  scheduled(
     _controller: ScheduledController,
     env: Env,
     ctx: ExecutionContext,
-  ) {
+  ): void {
     ctx.waitUntil(runDailyPipeline(env));
   },
 };

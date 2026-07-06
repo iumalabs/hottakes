@@ -33,9 +33,26 @@ export async function aiChat(
   } else {
     result = await env.AI.run(model, inputs);
   }
-  const text = (result as { response?: string })?.response;
-  if (typeof text !== "string" || !text.trim()) {
+  const text = extractText(result);
+  if (!text) {
+    console.error(
+      "unexpected AI response shape",
+      JSON.stringify(result)?.slice(0, 400),
+    );
     throw new Error(`empty AI response from ${model}`);
   }
   return text;
+}
+
+/** Workers AI models answer either {response} or an OpenAI-style envelope. */
+function extractText(result: unknown): string | null {
+  const r = result as {
+    response?: unknown;
+    choices?: { message?: { content?: unknown } }[];
+  };
+  if (typeof r?.response === "string" && r.response.trim()) return r.response;
+  const content = r?.choices?.[0]?.message?.content;
+  if (typeof content === "string" && content.trim()) return content;
+  if (typeof result === "string" && result.trim()) return result;
+  return null;
 }

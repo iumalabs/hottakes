@@ -1,4 +1,3 @@
-import { ImageResponse } from "workers-og";
 import type { Env, Issue, Roast } from "../../types.ts";
 import type { OracleStats } from "../../lib/d1.ts";
 import { esc } from "../../lib/html.ts";
@@ -51,6 +50,9 @@ async function renderOg(
     loadFont(env, "IBM Plex Sans", 600),
     loadFont(env, "JetBrains Mono", 400),
   ]);
+  // Lazy import: keeps the wasm out of cold paths and lets Deno run tests
+  // that import the app without resolving workers-og's wasm modules.
+  const { ImageResponse } = await import("workers-og");
   const img = new ImageResponse(html, {
     width: 1200,
     height: 630,

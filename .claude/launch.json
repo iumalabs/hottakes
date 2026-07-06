@@ -1,0 +1,21 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "hottakes",
+      "runtimeExecutable": "deno",
+      "runtimeArgs": [
+        "run",
+        "-A",
+        "npm:wrangler@latest",
+        "dev",
+        "--test-scheduled",
+        "--port",
+        "8795",
+        "--inspector-port",
+        "9335"
+      ],
+      "port": 8795
+    }
+  ]
+}

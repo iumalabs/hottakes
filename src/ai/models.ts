@@ -5,4 +5,6 @@
  *   If roast quality disappoints, switch ROAST_MODEL to EDITORIAL_MODEL (one line).
  */
 export const EDITORIAL_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
-export const ROAST_MODEL = "@cf/meta/llama-3.1-8b-instruct";
+// Note: plain @cf/meta/llama-3.1-8b-instruct was deprecated by Cloudflare on
+// 2026-05-30; the fp8 variant is the current equivalent.
+export const ROAST_MODEL = "@cf/meta/llama-3.1-8b-instruct-fp8";

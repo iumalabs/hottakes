@@ -1,8 +1,8 @@
-import type { RouteCtx } from "../../lib/router.ts";
+import type { AppContext } from "../context.ts";
 import { jsonResponse } from "../../lib/html.ts";
 
-export async function handleHealth(c: RouteCtx): Promise<Response> {
-  const { env } = c;
+export async function handleHealth(c: AppContext): Promise<Response> {
+  const env = c.env;
   const [lastIssue, lastCron, pending] = await Promise.all([
     env.DB.prepare("SELECT date FROM issues ORDER BY date DESC LIMIT 1")
       .first<{ date: string }>(),

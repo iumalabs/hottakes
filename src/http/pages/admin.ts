@@ -1,4 +1,4 @@
-import type { RouteCtx } from "../../lib/router.ts";
+import type { AppContext } from "../context.ts";
 import { esc, htmlResponse, jsonResponse } from "../../lib/html.ts";
 import {
   kvCachedCertsProvider,
@@ -13,8 +13,9 @@ import { DEFAULT_FEEDS, getFeedList } from "../../pipeline/harvest.ts";
  * verified cryptographically on every request; header presence alone is
  * never trusted.
  */
-export async function requireAccess(c: RouteCtx): Promise<Response | null> {
-  const { env, req } = c;
+export async function requireAccess(c: AppContext): Promise<Response | null> {
+  const env = c.env;
+  const req = c.req.raw;
   if (!env.ADMIN_ACCESS_AUD || !env.ACCESS_TEAM_DOMAIN) {
     return jsonResponse({
       error: "admin not configured (ADMIN_ACCESS_AUD / ACCESS_TEAM_DOMAIN)",
@@ -36,8 +37,8 @@ export async function requireAccess(c: RouteCtx): Promise<Response | null> {
   return null;
 }
 
-export async function adminDashboard(c: RouteCtx): Promise<Response> {
-  const { env } = c;
+export async function adminDashboard(c: AppContext): Promise<Response> {
+  const env = c.env;
   const logs = await env.DB.prepare(
     "SELECT run_at, step, status, detail FROM cron_log ORDER BY id DESC LIMIT 50",
   ).all<{ run_at: string; step: string; status: string; detail: string }>();
@@ -93,13 +94,14 @@ button,input{background:#16233C;color:#cdd7ea;border:1px solid #5B9BFF;padding:.
   return htmlResponse(body);
 }
 
-export async function adminAction(c: RouteCtx): Promise<Response> {
-  const { env, req, url } = c;
-  const form = await req.formData();
+export async function adminAction(c: AppContext): Promise<Response> {
+  const env = c.env;
+  const url = new URL(c.req.url);
+  const form = await c.req.raw.formData();
   const back = { "Location": "/admin", ...{} };
 
   if (url.pathname === "/admin/rerun") {
-    c.ctx.waitUntil(runDailyPipeline(env, todayUtc()));
+    c.executionCtx.waitUntil(runDailyPipeline(env, todayUtc()));
     return new Response(null, { status: 303, headers: back });
   }
   if (url.pathname === "/admin/regen") {

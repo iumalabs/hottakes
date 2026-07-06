@@ -1,4 +1,4 @@
-import type { RouteCtx } from "../../lib/router.ts";
+import type { AppContext } from "../context.ts";
 import { jsonResponse } from "../../lib/html.ts";
 import { getOrCreateUid } from "../../lib/cookies.ts";
 import { getBetCounts, getVoteCounts } from "../../lib/d1.ts";
@@ -13,8 +13,9 @@ function percentages(counts: Record<string, number>): Record<string, number> {
   return out;
 }
 
-export async function handleVote(c: RouteCtx): Promise<Response> {
-  const { env, req } = c;
+export async function handleVote(c: AppContext): Promise<Response> {
+  const env = c.env;
+  const req = c.req.raw;
   let body: { issueId?: number; persona?: string };
   try {
     body = await req.json();
@@ -55,8 +56,9 @@ export async function handleVote(c: RouteCtx): Promise<Response> {
   );
 }
 
-export async function handleBet(c: RouteCtx): Promise<Response> {
-  const { env, req } = c;
+export async function handleBet(c: AppContext): Promise<Response> {
+  const env = c.env;
+  const req = c.req.raw;
   let body: { predictionId?: number; choice?: string };
   try {
     body = await req.json();
