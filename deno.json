@@ -9,33 +9,22 @@
     "dev": "deno install --allow-scripts && deno run -A npm:wrangler@latest dev --test-scheduled",
     "deploy": "deno install --allow-scripts && deno run -A npm:wrangler@latest deploy",
     "test": "deno test -A test/",
+    "lint": "deno lint && deno fmt --check",
+    "check": "deno check src/index.ts",
     "db:migrate:local": "deno run -A npm:wrangler@latest d1 migrations apply hottakes-db --local",
     "db:migrate:remote": "deno run -A npm:wrangler@latest d1 migrations apply hottakes-db --remote",
     "seed": "deno run -A npm:wrangler@latest d1 execute hottakes-db --local --file=scripts/seed.sql"
   },
   "fmt": {
-    "exclude": [
-      "node_modules/",
-      ".wrangler/",
-      "assets/doodles/"
-    ]
+    "exclude": ["node_modules/", ".wrangler/", "assets/doodles/"]
   },
   "lint": {
-    "exclude": [
-      "node_modules/",
-      ".wrangler/",
-      "assets/"
-    ],
+    "exclude": ["node_modules/", ".wrangler/", "assets/"],
     "rules": {
-      "exclude": [
-        "no-explicit-any"
-      ]
+      "exclude": ["no-explicit-any"]
     }
   },
-  "exclude": [
-    "node_modules/",
-    ".wrangler/"
-  ],
+  "exclude": ["node_modules/", ".wrangler/"],
   "compilerOptions": {
     "jsx": "react-jsx",
     "jsxImportSource": "hono/jsx"

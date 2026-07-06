@@ -32,6 +32,9 @@ English is the primary locale (`/`), Russian is a translation (`/ru/...`).
 ```sh
 deno task dev                # wrangler dev with --test-scheduled
 deno task test               # deno test -A test/
+deno task lint               # deno lint (JSX rules included)
+deno task fmt                # deno fmt --check
+deno task check              # typecheck the worker entrypoint
 deno task deploy             # deploy to workers.dev
 deno task db:migrate:local   # apply migrations to the local D1
 deno task db:migrate:remote  # apply migrations to the remote D1
