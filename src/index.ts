@@ -14,6 +14,7 @@ import { api } from "./routes/api.ts";
 import { og } from "./routes/og.ts";
 import { admin } from "./routes/admin.tsx";
 import { runDailyPipeline } from "./pipeline/run.ts";
+import { kvCachedCertsProvider, verifyAccessJwt } from "./lib/access-jwt.ts";
 
 const app = new Hono<AppEnv>();
 
@@ -35,6 +36,33 @@ app.use(
     referrerPolicy: "strict-origin-when-cross-origin",
   }),
 );
+
+/* ---------- preview environment gate ---------- */
+
+// On the preview deployment (PREVIEW=1): never index, and when Access is
+// configured (ACCESS_TEAM_DOMAIN + PREVIEW_ACCESS_AUD) require a valid
+// Cloudflare Access JWT for every request.
+app.use("*", async (c, next) => {
+  if (c.env?.PREVIEW !== "1") return next();
+  if (c.env.ACCESS_TEAM_DOMAIN && c.env.PREVIEW_ACCESS_AUD) {
+    const token = c.req.header("Cf-Access-Jwt-Assertion") ?? "";
+    const result = token
+      ? await verifyAccessJwt(
+        token,
+        kvCachedCertsProvider(c.env.KV, c.env.ACCESS_TEAM_DOMAIN),
+        {
+          aud: c.env.PREVIEW_ACCESS_AUD,
+          issuer: `https://${c.env.ACCESS_TEAM_DOMAIN}.cloudflareaccess.com`,
+        },
+      )
+      : { ok: false as const, reason: "missing access token" };
+    if (!result.ok) {
+      return c.json({ error: `preview access denied: ${result.reason}` }, 403);
+    }
+  }
+  await next();
+  c.header("X-Robots-Tag", "noindex, nofollow");
+});
 
 /* ---------- RSS (both locales) & sitemap ---------- */
 

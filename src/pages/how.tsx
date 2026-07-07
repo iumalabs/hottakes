@@ -44,7 +44,6 @@ export async function HowPage({ env, lang }: { env: Env; lang: Lang }) {
             </article>
           ))}
         </div>
-        <p class="mono how-disclaimer">{t(lang, "footer.line")}</p>
       </section>
     </Layout>
   );

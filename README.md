@@ -35,7 +35,8 @@ deno task test               # deno test -A test/
 deno task lint               # deno lint (JSX rules included)
 deno task fmt                # deno fmt --check
 deno task check              # typecheck the worker entrypoint
-deno task deploy             # deploy to workers.dev
+deno task deploy:preview     # deploy to the preview worker (review first!)
+deno task deploy             # deploy to production
 deno task db:migrate:local   # apply migrations to the local D1
 deno task db:migrate:remote  # apply migrations to the remote D1
 deno task seed               # insert demo issue/prediction/roast (local)
@@ -136,7 +137,21 @@ Service Auth token), scope it to e.g. `hottakes.dev/preview*`, and have the
 consumer send `CF-Access-Client-Id`/`CF-Access-Client-Secret`; the Worker would
 verify the resulting JWT the same way with that app's AUD.
 
-### 6. Custom domain (manual, owner step)
+### 6. Preview environment
+
+`deno task deploy:preview` deploys the same code as `hottakes-preview` on
+workers.dev (shared D1/KV, cron disabled, `X-Robots-Tag: noindex` on every
+response). Review there, then promote with `deno task deploy`.
+
+To lock the preview behind Cloudflare Access: create a self-hosted Access app
+for `hottakes-preview.<account>.workers.dev`, then set the secret
+`PREVIEW_ACCESS_AUD` (its AUD tag) for the preview env:
+`deno run -A npm:wrangler@latest secret put PREVIEW_ACCESS_AUD --env preview`
+(requires `ACCESS_TEAM_DOMAIN` var). Until both are set the preview is public
+but unindexed. Preview secrets are separate: set `TURNSTILE_SECRET` and
+`COOKIE_HMAC_SECRET` with `--env preview` too.
+
+### 7. Custom domain (manual, owner step)
 
 Deployment targets the default `workers.dev` subdomain only. To attach
 `hottakes.dev`: Dashboard → Workers & Pages → hottakes → Settings → Domains &
