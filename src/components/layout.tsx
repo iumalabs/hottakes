@@ -90,7 +90,10 @@ export function Layout(o: LayoutProps) {
         <header class="masthead">
           <h1 class="brand">
             <a href={langPath(lang, "/")}>
-              Hot <span class="glow">Takes</span>
+              <BrandMark />
+              <span>
+                Hot <span class="glow">Takes</span>
+              </span>
             </a>
           </h1>
           <p class="tagline">{t(lang, "site.tagline")}</p>
@@ -117,6 +120,37 @@ export function Layout(o: LayoutProps) {
         <script src="/client.js" defer></script>
       </body>
     </html>
+  );
+}
+
+/** The brand emblem (same geometry as favicon.svg), inline for the masthead. */
+function BrandMark() {
+  return (
+    <svg
+      class="brand-mark"
+      viewBox="0 0 512 512"
+      aria-hidden="true"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <defs>
+        <linearGradient id="bmg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#0E1626" />
+          <stop offset="1" stop-color="#1B2B4A" />
+        </linearGradient>
+      </defs>
+      <rect width="512" height="512" rx="116" fill="url(#bmg)" />
+      <path
+        class="brand-flame"
+        d="M262 84 C 292 148, 352 186, 348 262 C 346 306, 316 336, 276 344 L 236 344 C 196 336, 166 304, 166 258 C 166 196, 226 158, 244 106 C 250 92, 256 86, 262 84 Z"
+        fill="#F08A6A"
+      />
+      <path
+        class="brand-flame-inner"
+        d="M256 176 C 268 208, 300 226, 298 266 C 296 292, 280 308, 258 312 C 234 310, 216 292, 216 264 C 216 228, 246 208, 256 176 Z"
+        fill="#FFC876"
+      />
+      <circle cx="257" cy="412" r="38" fill="#5B9BFF" />
+    </svg>
   );
 }
 
