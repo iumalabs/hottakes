@@ -35,8 +35,8 @@ deno task test               # deno test -A test/
 deno task lint               # deno lint (JSX rules included)
 deno task fmt                # deno fmt --check
 deno task check              # typecheck the worker entrypoint
-deno task deploy:preview     # deploy to the preview worker (review first!)
-deno task deploy             # deploy to production
+deno task deploy             # deploy to the PREVIEW worker (review first!)
+deno task deploy:production  # promote to production
 deno task db:migrate:local   # apply migrations to the local D1
 deno task db:migrate:remote  # apply migrations to the remote D1
 deno task seed               # insert demo issue/prediction/roast (local)
@@ -139,9 +139,9 @@ verify the resulting JWT the same way with that app's AUD.
 
 ### 6. Preview environment
 
-`deno task deploy:preview` deploys the same code as `hottakes-preview` on
-workers.dev (shared D1/KV, cron disabled, `X-Robots-Tag: noindex` on every
-response). Review there, then promote with `deno task deploy`.
+`deno task deploy` deploys the same code as `hottakes-preview` on workers.dev
+(shared D1/KV, cron disabled, `X-Robots-Tag: noindex` on every response). Review
+there, then promote with `deno task deploy:production`.
 
 To lock the preview behind Cloudflare Access: create a self-hosted Access app
 for `hottakes-preview.<account>.workers.dev`, then set the secret
