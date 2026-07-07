@@ -34,10 +34,9 @@ crons = ["0 0 * * *"]
 TURNSTILE_SITE_KEY = "0x4AAAAAADxKA1n4CWAqM5Mi"
 # Cloudflare Zero Trust team domain, e.g. "myteam" for myteam.cloudflareaccess.com.
 # Required for /admin JWT verification (together with the ADMIN_ACCESS_AUD secret).
-ACCESS_TEAM_DOMAIN = ""
+ACCESS_TEAM_DOMAIN = "yugai"
 # AI Gateway name; all Workers AI calls are routed through it when it exists.
 AI_GATEWAY = "hottakes-gw"
 
 [observability]
 enabled = true
-
