@@ -151,7 +151,24 @@ for `hottakes-preview.<account>.workers.dev`, then set the secret
 but unindexed. Preview secrets are separate: set `TURNSTILE_SECRET` and
 `COOKIE_HMAC_SECRET` with `--env preview` too.
 
-### 7. Custom domain (manual, owner step)
+### 7. CI/CD (GitHub Actions)
+
+- **Pull requests to `main`** run `.github/workflows/ci.yml`: formatting, lint,
+  typecheck, tests, a dry-run bundle, plus security checks — gitleaks (secret
+  scanning over full history) and semgrep (`p/security-audit`, `p/secrets`,
+  `p/typescript`).
+- **Merges to `main`** run `.github/workflows/deploy.yml`: tests → remote D1
+  migrations → production deploy. Production only ever deploys from `main`;
+  local `deno task deploy` targets the preview worker.
+
+Required repository secrets (Settings → Secrets and variables → Actions):
+
+| Secret                  | Value                                                            |
+| ----------------------- | ---------------------------------------------------------------- |
+| `CLOUDFLARE_API_TOKEN`  | API token with Workers Scripts: Edit, D1: Edit, Workers KV: Edit |
+| `CLOUDFLARE_ACCOUNT_ID` | Your Cloudflare account id                                       |
+
+### 8. Custom domain (manual, owner step)
 
 Deployment targets the default `workers.dev` subdomain only. To attach
 `hottakes.dev`: Dashboard → Workers & Pages → hottakes → Settings → Domains &
