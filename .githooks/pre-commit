@@ -1,0 +1,15 @@
+#!/bin/sh
+# Pre-commit gate: the same static analysis CI runs on every PR.
+# Install once with: deno task hooks:install
+set -e
+
+echo "pre-commit: lint + fmt --check"
+deno task lint
+
+echo "pre-commit: typecheck"
+deno task check
+
+echo "pre-commit: tests"
+deno task test
+
+echo "pre-commit: OK"

@@ -38,6 +38,7 @@ deno task check              # typecheck the worker entrypoint
 deno task db:migrate:local   # apply migrations to the local D1
 deno task db:migrate:remote  # apply migrations to the remote D1
 deno task seed               # insert demo issue/prediction/roast (local)
+deno task hooks:install      # enable the git pre-commit hook (lint+fmt+check+test)
 
 # There is NO local deploy task on purpose: every deployment goes through
 # GitHub — see "Deployments" below.
@@ -46,6 +47,7 @@ deno task seed               # insert demo issue/prediction/roast (local)
 Local quick start:
 
 ```sh
+deno task hooks:install
 deno task db:migrate:local
 deno task seed
 deno task dev

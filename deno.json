@@ -13,7 +13,8 @@
     "check": "deno check src/index.ts",
     "db:migrate:local": "deno run -A npm:wrangler@latest d1 migrations apply hottakes-db --local",
     "db:migrate:remote": "deno run -A npm:wrangler@latest d1 migrations apply hottakes-db --remote",
-    "seed": "deno run -A npm:wrangler@latest d1 execute hottakes-db --local --file=scripts/seed.sql"
+    "seed": "deno run -A npm:wrangler@latest d1 execute hottakes-db --local --file=scripts/seed.sql",
+    "hooks:install": "git config core.hooksPath .githooks"
   },
   "fmt": {
     "exclude": [
