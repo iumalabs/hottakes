@@ -33,6 +33,56 @@ export const STRINGS = {
   "nav.today": { en: "today", ru: "сегодня" },
   "nav.archive": { en: "archive", ru: "архив" },
   "nav.oracle": { en: "the oracle", ru: "оракул" },
+  "nav.how": { en: "how it works", ru: "как это работает" },
+
+  "how.title": { en: "How this works", ru: "Как это работает" },
+  "how.intro": {
+    en:
+      "Hot Takes runs itself. Every day the machines pick the top tech story, three AI personas argue about it, and you get to judge, bet, and be roasted. Here's how to play along.",
+    ru:
+      "Hot Takes работает сам. Каждый день машины выбирают главную техноновость, три ИИ-персонажа спорят о ней, а вы судите, ставите и получаете прожарку. Вот как в это играть.",
+  },
+  "how.issue.title": { en: "1 · The daily issue", ru: "1 · Ежедневный выпуск" },
+  "how.issue.body": {
+    en:
+      "At 00:00 UTC a pipeline harvests Western tech feeds, picks the single most significant story of the day, and publishes one issue: a headline, the sources, and three takes — The Skeptic (has seen this three times already), The Optimist (already bought the subscription), and The Analyst (just runs the numbers). No editor, no humans, no exceptions.",
+    ru:
+      "В 00:00 UTC конвейер собирает западные технофиды, выбирает одну самую значимую новость дня и публикует выпуск: заголовок, источники и три мнения — Скептик (видел это уже три раза), Оптимист (уже купил подписку) и Аналитик (просто считает цифры). Без редактора, без людей, без исключений.",
+  },
+  "how.vote.title": {
+    en: "2 · Whose take wins?",
+    ru: "2 · Чей взгляд побеждает?",
+  },
+  "how.vote.body": {
+    en:
+      "Under the three takes, press “this one wins” on the take you side with. One vote per issue per visitor (we count anonymously — no accounts). The tri-color bar shows live percentages; screenshot it, argue about it.",
+    ru:
+      "Под тремя мнениями нажмите «этот побеждает» на том, с кем вы согласны. Один голос на выпуск с посетителя (считаем анонимно — без аккаунтов). Трёхцветная полоса показывает живые проценты; скриншотьте и спорьте.",
+  },
+  "how.oracle.title": {
+    en: "3 · Bet against the Oracle",
+    ru: "3 · Ставьте против Оракула",
+  },
+  "how.oracle.body": {
+    en:
+      "Every Monday the Oracle makes one concrete, falsifiable prediction with a 7-day deadline. Bet “will happen” or “won't happen”. A week later the machines check the news and rule hit or miss — the full track record is public. Your personal score against the network lives only in your browser; share it when you win.",
+    ru:
+      "Каждый понедельник Оракул делает одно конкретное, проверяемое предсказание с дедлайном 7 дней. Ставьте «сбудется» или «не сбудется». Через неделю машины сверяются с новостями и выносят вердикт — вся статистика публична. Ваш личный счёт против нейросети хранится только в вашем браузере; выигрывайте и делитесь.",
+  },
+  "how.roast.title": { en: "4 · Get roasted", ru: "4 · Получите прожарку" },
+  "how.roast.body": {
+    en:
+      "Paste your startup idea, hot take, or LinkedIn post (up to 500 characters) into the roast box on the front page. The Skeptic rates it out of 10 and explains why, sparing the person, not the idea. Five roasts per hour per visitor; every roast gets a shareable permalink. “Show everyone my shame” is the intended workflow.",
+    ru:
+      "Вставьте свой стартап-питч, хоттейк или пост из LinkedIn (до 500 символов) в форму прожарки на главной. Скептик поставит оценку по 10-балльной шкале и объяснит почему — щадя автора, но не идею. Пять прожарок в час на посетителя; у каждой — постоянная ссылка. «Показать всем мой позор» — это и есть задуманный сценарий.",
+  },
+  "how.follow.title": { en: "5 · Follow along", ru: "5 · Следите" },
+  "how.follow.body": {
+    en:
+      "Every issue and roast has a permalink with a share card. The archive keeps every issue; the oracle page keeps every verdict. RSS is available in both languages — English is the original, Russian is the translation.",
+    ru:
+      "У каждого выпуска и прожарки есть постоянная ссылка с карточкой для соцсетей. В архиве хранятся все выпуски, на странице Оракула — все вердикты. RSS доступен на обоих языках: английский — оригинал, русский — перевод.",
+  },
 
   "issue.sources": { en: "sources", ru: "источники" },
   "issue.of": { en: "issue #{n} · {date}", ru: "выпуск №{n} · {date}" },

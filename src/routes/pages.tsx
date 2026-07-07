@@ -9,6 +9,7 @@ import { IssuePage } from "../pages/issue.tsx";
 import { ArchivePage } from "../pages/archive.tsx";
 import { OraclePage } from "../pages/oracle.tsx";
 import { NotFoundPage, RoastPage } from "../pages/roast.tsx";
+import { HowPage } from "../pages/how.tsx";
 
 export const pages = new Hono<AppEnv>();
 
@@ -75,6 +76,7 @@ bilingual(
   "/oracle",
   (c, lang) => document(c, OraclePage({ env: c.env, lang })),
 );
+bilingual("/how", (c, lang) => document(c, HowPage({ env: c.env, lang })));
 
 bilingual("/roast/:id", async (c, lang) => {
   const roast = await getRoast(c.env, c.req.param("id") ?? "");
