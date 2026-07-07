@@ -35,8 +35,8 @@ deno task test               # deno test -A test/
 deno task lint               # deno lint (JSX rules included)
 deno task fmt                # deno fmt --check
 deno task check              # typecheck the worker entrypoint
-deno task deploy             # deploy to the PREVIEW worker (review first!)
-deno task deploy:production  # promote to production
+deno task deploy             # deploy to the PREVIEW worker; production deploys
+                             # only via GitHub Actions on merge to main
 deno task db:migrate:local   # apply migrations to the local D1
 deno task db:migrate:remote  # apply migrations to the remote D1
 deno task seed               # insert demo issue/prediction/roast (local)
@@ -158,8 +158,9 @@ but unindexed. Preview secrets are separate: set `TURNSTILE_SECRET` and
   scanning over full history) and semgrep (`p/security-audit`, `p/secrets`,
   `p/typescript`).
 - **Merges to `main`** run `.github/workflows/deploy.yml`: tests → remote D1
-  migrations → production deploy. Production only ever deploys from `main`;
-  local `deno task deploy` targets the preview worker.
+  migrations → production deploy. Production deploys ONLY from `main` via CI —
+  there is no local production deploy task; `deno task deploy` targets the
+  preview worker.
 
 Required repository secrets (Settings → Secrets and variables → Actions):
 
