@@ -153,11 +153,15 @@ Pages → hottakes → Settings → Builds → Connect `maksimyugai/hottakes`):
 | ------------------------------------ | ------------------------------------- |
 | Production branch                    | `main`                                |
 | Builds for non-production branches   | enabled                               |
-| Build command                        | `deno task build`                     |
-| Deploy command                       | `deno task deploy:production`         |
-| Non-production branch deploy command | `deno task deploy:preview`            |
+| Build command                        | `npx -y deno task build`              |
+| Deploy command                       | `npx -y deno task deploy:production`  |
+| Non-production branch deploy command | `npx -y deno task deploy:preview`     |
 | Root directory                       | `/`                                   |
 | API token                            | the auto-created Workers Builds token |
+
+The Workers Builds image has Node but not Deno, so the commands run Deno through
+its official npm package (`npx -y deno`). `deno task build` also runs
+`deno install`, creating the `node_modules` that wrangler's bundler needs.
 
 - Merge to `main` → `wrangler deploy` → https://hottakes.dev.
 - Push any other branch → `wrangler versions upload` → a per-version **preview
