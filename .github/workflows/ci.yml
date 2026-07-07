@@ -64,3 +64,30 @@ jobs:
           --config p/typescript
           --error
           --exclude node_modules
+
+  codeql:
+    name: CodeQL analysis
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: javascript-typescript
+          queries: security-extended
+
+      - uses: github/codeql-action/analyze@v3
+        with:
+          # Private repo without GitHub Code Security: analyze locally,
+          # never upload SARIF, gate the PR on findings instead.
+          upload: never
+          output: codeql-results
+
+      - name: Fail on CodeQL findings
+        run: |
+          count=$(jq -s '[.[].runs[].results[]] | length' codeql-results/*.sarif)
+          echo "CodeQL findings: $count"
+          jq -r '.runs[].results[] | "\(.ruleId) — \(.locations[0].physicalLocation.artifactLocation.uri):\(.locations[0].physicalLocation.region.startLine // 0): \(.message.text)"' codeql-results/*.sarif || true
+          test "$count" -eq 0
