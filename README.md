@@ -166,6 +166,19 @@ Two pipelines, zero local deploy commands:
    `wrangler deploy`. Requires the `CLOUDFLARE_API_TOKEN` /
    `CLOUDFLARE_ACCOUNT_ID` repository secrets (see CI/CD below).
 
+**Escape hatch — manual deploy from your machine.** If you really need to
+(pipelines down, emergency fix) and you are authenticated with Cloudflare
+(`deno run -A npm:wrangler@latest login`, or `CLOUDFLARE_API_TOKEN` +
+`CLOUDFLARE_ACCOUNT_ID` in the environment), plain wrangler commands still work:
+
+```sh
+deno run -A npm:wrangler@latest deploy --env preview   # preview worker
+deno run -A npm:wrangler@latest deploy                 # production (hottakes.dev)
+```
+
+This is deliberately not wrapped in a `deno task` so it never happens by muscle
+memory.
+
 To lock the preview behind Cloudflare Access: create a self-hosted Access app
 for `hottakes-preview.<account>.workers.dev`, then set the secret
 `PREVIEW_ACCESS_AUD` (its AUD tag) for the preview env:
