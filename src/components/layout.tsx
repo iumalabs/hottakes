@@ -109,6 +109,9 @@ export function Layout(o: LayoutProps) {
             {" · "}
             <a href="https://hottakes.dev">hottakes.dev</a>
           </p>
+          <p class="mono footer-copyright">
+            © {new Date().getUTCFullYear()} Hot Takes
+          </p>
         </footer>
         <script src="/client.js" defer></script>
       </body>
