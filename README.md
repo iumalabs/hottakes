@@ -162,7 +162,7 @@ Two pipelines, zero local deploy commands:
    `node_modules` that wrangler's bundler needs.
 
 2. **Production — GitHub Actions, `main` only.** Merging a PR to `main` runs
-   `.github/workflows/deploy.yml`: tests → remote D1 migrations →
+   `.github/workflows/migrate-and-deploy.yml`: tests → remote D1 migrations →
    `wrangler deploy`. Requires the `CLOUDFLARE_API_TOKEN` /
    `CLOUDFLARE_ACCOUNT_ID` repository secrets (see CI/CD below).
 
@@ -193,7 +193,7 @@ but unindexed. Preview secrets are separate: set `TURNSTILE_SECRET` and
   typecheck, tests, a dry-run bundle, plus security checks — gitleaks (secret
   scanning over full history) and semgrep (`p/security-audit`, `p/secrets`,
   `p/typescript`).
-- **Merges to `main`** run `.github/workflows/deploy.yml`: tests → remote D1
+- **Merges to `main`** run `.github/workflows/migrate-and-deploy.yml`: tests → remote D1
   migrations → production deploy. Production deploys ONLY from `main` via CI;
   non-main branches deploy to the preview Worker via Cloudflare Workers Builds
   (section 6).
