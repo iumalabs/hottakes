@@ -193,10 +193,10 @@ but unindexed. Preview secrets are separate: set `TURNSTILE_SECRET` and
   typecheck, tests, a dry-run bundle, plus security checks — gitleaks (secret
   scanning over full history) and semgrep (`p/security-audit`, `p/secrets`,
   `p/typescript`).
-- **Merges to `main`** run `.github/workflows/migrate-and-deploy.yml`: tests → remote D1
-  migrations → production deploy. Production deploys ONLY from `main` via CI;
-  non-main branches deploy to the preview Worker via Cloudflare Workers Builds
-  (section 6).
+- **Merges to `main`** run `.github/workflows/migrate-and-deploy.yml`: tests →
+  remote D1 migrations → production deploy. Production deploys ONLY from `main`
+  via CI; non-main branches deploy to the preview Worker via Cloudflare Workers
+  Builds (section 6).
 
 Required repository secrets (Settings → Secrets and variables → Actions):
 
