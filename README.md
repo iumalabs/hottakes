@@ -34,7 +34,8 @@ deno task dev                # wrangler dev with --test-scheduled
 deno task build              # install deps + typecheck (used by CI/Workers Builds)
 deno task test               # deno test -A test/
 deno task lint               # deno lint + deno fmt --check
-deno task check              # typecheck the worker entrypoint
+deno task check              # typecheck the worker entrypoint + client.js
+deno task check:ai           # invariant: zero AI imports on user render paths
 deno task db:migrate:local   # apply migrations to the local D1
 deno task db:migrate:remote  # apply migrations to the remote D1
 deno task seed               # insert demo issue/prediction/roast (local)
@@ -192,9 +193,9 @@ but unindexed. Preview secrets are separate: set `TURNSTILE_SECRET` and
 ### 7. CI/CD (GitHub Actions)
 
 - **Pull requests to `main`** run `.github/workflows/ci.yml`: formatting, lint,
-  typecheck, tests, a dry-run bundle, plus security checks — gitleaks (secret
-  scanning over full history) and semgrep (`p/security-audit`, `p/secrets`,
-  `p/typescript`).
+  typecheck (worker + client), the AI-isolation check, tests, a dry-run bundle,
+  plus security checks — gitleaks (secret scanning over full history) and
+  semgrep (`p/security-audit`, `p/secrets`, `p/typescript`).
 - **Merges to `main`** run `.github/workflows/migrate-and-deploy.yml`: tests →
   remote D1 migrations → production deploy. Production deploys ONLY from `main`
   via CI; non-main branches deploy to the preview Worker via Cloudflare Workers

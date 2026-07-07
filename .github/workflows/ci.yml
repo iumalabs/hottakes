@@ -27,8 +27,11 @@ jobs:
       - name: Lint
         run: deno lint
 
-      - name: Typecheck worker
-        run: deno check src/index.ts
+      - name: Typecheck worker and client
+        run: deno task check
+
+      - name: AI isolation (zero AI on user paths)
+        run: deno task check:ai
 
       - name: Run tests
         run: deno test -A test/

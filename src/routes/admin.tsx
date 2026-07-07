@@ -1,7 +1,8 @@
 import { Hono } from "hono";
 import type { AppEnv } from "../context.ts";
 import { kvCachedCertsProvider, verifyAccessJwt } from "../lib/access-jwt.ts";
-import { runDailyPipeline, todayUtc } from "../pipeline/run.ts";
+import { runDailyPipeline } from "../pipeline/run.ts";
+import { todayUtc } from "../lib/dates.ts";
 import { regenerateTake } from "../pipeline/generate.ts";
 import { AdminPage } from "../pages/admin.tsx";
 
