@@ -141,7 +141,8 @@ verify the resulting JWT the same way with that app's AUD.
 
 `deno task deploy` deploys the same code as `hottakes-preview` on workers.dev
 (shared D1/KV, cron disabled, `X-Robots-Tag: noindex` on every response). Review
-there, then promote with `deno task deploy:production`.
+there, then open a PR — merging to `main` deploys production via GitHub Actions.
+There is deliberately no local production deploy task.
 
 To lock the preview behind Cloudflare Access: create a self-hosted Access app
 for `hottakes-preview.<account>.workers.dev`, then set the secret
