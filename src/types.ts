@@ -64,7 +64,6 @@ export interface Env {
   TURNSTILE_SITE_KEY: string;
   ACCESS_TEAM_DOMAIN: string;
   AI_GATEWAY: string;
-  PREVIEW?: string;
   // Secrets
   TURNSTILE_SECRET?: string;
   COOKIE_HMAC_SECRET?: string;

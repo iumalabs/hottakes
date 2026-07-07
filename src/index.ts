@@ -37,14 +37,16 @@ app.use(
   }),
 );
 
-/* ---------- preview environment gate ---------- */
+/* ---------- preview gate (version preview URLs on workers.dev) ---------- */
 
-// On the preview deployment (PREVIEW=1): never index, and when Access is
-// configured (ACCESS_TEAM_DOMAIN + PREVIEW_ACCESS_AUD) require a valid
-// Cloudflare Access JWT for every request.
+// Production runs on hottakes.dev; anything served from *.workers.dev is a
+// version preview URL. Previews are never indexed, and when Access is
+// configured (ACCESS_TEAM_DOMAIN + PREVIEW_ACCESS_AUD secret) they require a
+// valid Cloudflare Access JWT.
 app.use("*", async (c, next) => {
-  if (c.env?.PREVIEW !== "1") return next();
-  if (c.env.ACCESS_TEAM_DOMAIN && c.env.PREVIEW_ACCESS_AUD) {
+  const host = new URL(c.req.url).hostname;
+  if (!host.endsWith(".workers.dev")) return next();
+  if (c.env?.ACCESS_TEAM_DOMAIN && c.env?.PREVIEW_ACCESS_AUD) {
     const token = c.req.header("Cf-Access-Jwt-Assertion") ?? "";
     const result = token
       ? await verifyAccessJwt(

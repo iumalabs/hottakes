@@ -1,19 +1,21 @@
-name: Migrate and deploy production
+name: Migrate D1 (production)
 
 on:
   push:
     branches: ["main"]
+    paths:
+      - "migrations/**"
 
 permissions:
   contents: read
 
 concurrency:
-  group: production
+  group: d1-migrations
   cancel-in-progress: false
 
 jobs:
-  deploy:
-    name: Migrate D1 and deploy to production
+  migrate:
+    name: Apply D1 migrations
     runs-on: ubuntu-latest
     environment: production
     env:
@@ -26,14 +28,5 @@ jobs:
         with:
           deno-version: v2.x
 
-      - name: Install dependencies
-        run: deno install --allow-scripts
-
-      - name: Run tests
-        run: deno test -A test/
-
       - name: Apply D1 migrations
         run: deno run -A npm:wrangler@latest d1 migrations apply hottakes-db --remote
-
-      - name: Deploy to production
-        run: deno run -A npm:wrangler@latest deploy
