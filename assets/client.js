@@ -58,6 +58,11 @@
               ? issueEl.dataset.i18nThanks
               : issueEl.dataset.i18nAlready;
           }
+          if (data.counted) {
+            btn.dispatchEvent(
+              new CustomEvent("hottakes:counted", { bubbles: true }),
+            );
+          }
         } else {
           $$(".vote-btn", issueEl).forEach((b) => (b.disabled = false));
         }
@@ -94,7 +99,12 @@
               ? betRow.dataset.i18nThanks
               : betRow.dataset.i18nAlready;
           }
-          if (data.counted) rememberBet(predictionId, choice);
+          if (data.counted) {
+            rememberBet(predictionId, choice);
+            btn.dispatchEvent(
+              new CustomEvent("hottakes:counted", { bubbles: true }),
+            );
+          }
         } else {
           $$(".bet-btn", betRow).forEach((b) => (b.disabled = false));
         }
@@ -259,4 +269,62 @@
   function cap(s) {
     return s.charAt(0).toUpperCase() + s.slice(1);
   }
+})();
+
+/* ---------- modern dynamics: spotlight, count-up, pop ---------- */
+(() => {
+  "use strict";
+
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* pointer spotlight on glossy cards (single delegated listener) */
+  if (!reducedMotion && matchMedia("(pointer: fine)").matches) {
+    let raf = 0;
+    document.addEventListener("pointermove", (e) => {
+      const card = e.target.closest ? e.target.closest(".card") : null;
+      if (!card || raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const r = card.getBoundingClientRect();
+        card.style.setProperty(
+          "--mx",
+          ((e.clientX - r.left) / r.width) * 100 + "%",
+        );
+        card.style.setProperty(
+          "--my",
+          ((e.clientY - r.top) / r.height) * 100 + "%",
+        );
+      });
+    }, { passive: true });
+  }
+
+  /* count-up for big numbers (oracle accuracy, roast score) */
+  const countUp = (el) => {
+    const m = /^(\d+)(%?)$/.exec(el.textContent.trim());
+    if (!m) return;
+    const target = parseInt(m[1], 10);
+    const suffix = m[2];
+    if (target === 0) return;
+    const t0 = performance.now();
+    const dur = 900;
+    const tick = (now) => {
+      const k = Math.min((now - t0) / dur, 1);
+      const eased = 1 - Math.pow(1 - k, 3);
+      el.textContent = Math.round(target * eased) + suffix;
+      if (k < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  };
+  if (!reducedMotion) {
+    document.querySelectorAll(".acc-number, .score-number").forEach(countUp);
+  }
+
+  /* success pop on counted votes/bets (client.js sets data on response) */
+  document.addEventListener("hottakes:counted", (e) => {
+    if (reducedMotion) return;
+    const el = e.target;
+    el.classList.remove("pop");
+    void el.offsetWidth; /* restart animation */
+    el.classList.add("pop");
+  });
 })();
