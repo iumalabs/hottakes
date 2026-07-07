@@ -3,10 +3,9 @@ import { harvest } from "./harvest.ts";
 import { generateIssue } from "./generate.ts";
 import { maybePredict } from "./predict.ts";
 import { verifyDue } from "./verify.ts";
+import { todayUtc } from "../lib/dates.ts";
 
-export function todayUtc(now = new Date()): string {
-  return now.toISOString().slice(0, 10);
-}
+export { todayUtc };
 
 async function log(
   env: Env,

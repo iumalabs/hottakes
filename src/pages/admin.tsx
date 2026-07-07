@@ -1,5 +1,5 @@
 import type { Env } from "../types.ts";
-import { todayUtc } from "../pipeline/run.ts";
+import { todayUtc } from "../lib/dates.ts";
 import { DEFAULT_FEEDS, getFeedList } from "../pipeline/harvest.ts";
 
 const ADMIN_CSS =

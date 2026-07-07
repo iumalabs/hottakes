@@ -50,6 +50,7 @@ export function sitemap(
   add("/");
   add("/archive");
   add("/oracle");
+  add("/how");
   for (const d of issueDates) add(`/issue/${d}`);
   for (const id of roastIds) add(`/roast/${id}`);
   return `<?xml version="1.0" encoding="UTF-8"?>

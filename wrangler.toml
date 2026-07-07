@@ -40,3 +40,40 @@ AI_GATEWAY = "hottakes-gw"
 
 [observability]
 enabled = true
+
+# ---------------------------------------------------------------------------
+# Preview environment: deploy with `deno task deploy:preview`, review at the
+# workers.dev URL, then promote with `deno task deploy`.
+# Shares the production D1/KV (visual review, same data); cron disabled so the
+# pipeline never runs twice. All responses get X-Robots-Tag: noindex, and when
+# ACCESS_TEAM_DOMAIN + PREVIEW_ACCESS_AUD are configured the whole site
+# requires a valid Cloudflare Access JWT.
+# ---------------------------------------------------------------------------
+[env.preview]
+name = "hottakes-preview"
+workers_dev = true
+
+[env.preview.assets]
+directory = "assets"
+binding = "ASSETS"
+
+[env.preview.ai]
+binding = "AI"
+
+[[env.preview.d1_databases]]
+binding = "DB"
+database_name = "hottakes-db"
+database_id = "5b9cd132-77d2-417d-b8b5-a8a82ef99f0d"
+
+[[env.preview.kv_namespaces]]
+binding = "KV"
+id = "be8d19e505d24b83baa69add276497f9"
+
+[env.preview.triggers]
+crons = []
+
+[env.preview.vars]
+TURNSTILE_SITE_KEY = "0x4AAAAAADxKA1n4CWAqM5Mi"
+ACCESS_TEAM_DOMAIN = ""
+AI_GATEWAY = "hottakes-gw"
+PREVIEW = "1"

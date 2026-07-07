@@ -12,7 +12,7 @@
   --text: #E7EEFA;
   --text-dim: #8FA3C8;
   --line: rgba(143, 163, 200, 0.18);
-  --card-grad: linear-gradient(160deg, rgba(38, 55, 90, 0.75), rgba(16, 26, 48, 0.9));
+  --card-grad: linear-gradient(160deg, rgba(47, 68, 112, 0.8), rgba(15, 25, 46, 0.92));
   --serif: "Piazzolla", Georgia, serif;
   --sans: "IBM Plex Sans", system-ui, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, monospace;
@@ -31,8 +31,14 @@ body {
   font-family: var(--sans);
   color: var(--text);
   background:
-    radial-gradient(1100px 600px at 50% -10%, var(--glow) 0%, transparent 60%),
-    linear-gradient(180deg, var(--bg-0) 0%, var(--bg-1) 100%);
+    radial-gradient(1100px 600px at 50% -10%, #1d3158 0%, transparent 60%),
+    radial-gradient(900px 500px at 88% 12%, rgba(91, 155, 255, 0.10) 0%,
+    transparent 55%),
+    radial-gradient(800px 520px at 8% 38%, rgba(179, 154, 242, 0.08) 0%,
+    transparent 55%),
+    radial-gradient(900px 600px at 82% 92%, rgba(240, 138, 106, 0.07) 0%,
+    transparent 55%),
+    linear-gradient(180deg, var(--bg-0) 0%, #131f36 55%, var(--bg-1) 100%);
   background-attachment: fixed;
   min-height: 100vh;
   line-height: 1.55;
@@ -91,14 +97,15 @@ a:hover {
 }
 .ticker-track {
   display: inline-flex;
-  gap: 4rem;
-  animation: ticker 40s linear infinite;
+  animation: ticker 26s linear infinite;
+  will-change: transform;
 }
 .ticker-track span {
   font-family: var(--mono);
   font-size: 0.72rem;
   color: var(--text-dim);
   letter-spacing: 0.04em;
+  padding-right: 4rem;
 }
 @keyframes ticker {
   from {
@@ -135,6 +142,19 @@ a:hover {
 .masthead {
   text-align: center;
   padding: 3rem 1rem 1.5rem;
+  position: relative;
+}
+.masthead::before {
+  content: "";
+  position: absolute;
+  inset: -30px 0 auto 0;
+  height: 280px;
+  background:
+    radial-gradient(460px 200px at 50% 45%, rgba(91, 155, 255, 0.14),
+    transparent 70%),
+    radial-gradient(280px 140px at 38% 30%, rgba(240, 138, 106, 0.07),
+    transparent 70%);
+  pointer-events: none;
 }
 .brand {
   font-family: var(--serif);
@@ -146,6 +166,39 @@ a:hover {
 .brand a {
   color: var(--text);
   text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+}
+.brand-mark {
+  width: 0.92em;
+  height: 0.92em;
+  flex-shrink: 0;
+  border-radius: 22%;
+  box-shadow:
+    0 0 18px rgba(91, 155, 255, 0.35),
+    0 6px 18px rgba(3, 7, 16, 0.5);
+}
+.brand-flame,
+.brand-flame-inner {
+  transform-origin: 256px 300px;
+  animation: flame-flicker 3.2s ease-in-out infinite;
+}
+.brand-flame-inner {
+  animation-duration: 2.1s;
+  animation-delay: -0.7s;
+}
+@keyframes flame-flicker {
+  0%,
+  100% {
+    transform: scale(1) translateY(0);
+  }
+  30% {
+    transform: scale(1.04, 0.98) translateY(2px);
+  }
+  60% {
+    transform: scale(0.97, 1.04) translateY(-3px);
+  }
 }
 .brand .glow {
   color: var(--accent);
@@ -764,6 +817,8 @@ main > *:nth-child(n + 4) {
 @media (prefers-reduced-motion: reduce) {
   .ticker-track,
   .brand .glow,
+  .brand-flame,
+  .brand-flame-inner,
   .doodle svg,
   .vote-bar::after,
   .ua-flag,
@@ -952,4 +1007,25 @@ html {
       transparent 44%
     );
   }
+}
+
+/* ---------- how it works ---------- */
+
+.how-intro {
+  font-family: var(--serif);
+  font-size: 1.1rem;
+  max-width: 44rem;
+}
+.how-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  margin-top: 1.2rem;
+}
+.how-step {
+  border-left: 3px solid var(--persona);
+}
+.how-body {
+  margin: 0.6rem 0 0;
+  max-width: 52rem;
 }

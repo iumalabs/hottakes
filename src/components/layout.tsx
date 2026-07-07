@@ -16,9 +16,6 @@ export interface LayoutProps {
 const FONTS_CSS =
   "https://fonts.googleapis.com/css2?family=Piazzolla:ital,opsz,wght@0,8..30,400;0,8..30,600;0,8..30,700;1,8..30,400&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap";
 
-const FAVICON =
-  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%94%A5%3C/text%3E%3C/svg%3E";
-
 export function Layout(o: LayoutProps) {
   const { lang } = o;
   const canonical = canonicalUrl(lang, o.path);
@@ -70,7 +67,11 @@ export function Layout(o: LayoutProps) {
         />
         <link rel="stylesheet" href={FONTS_CSS} />
         <link rel="stylesheet" href="/styles.css" />
-        <link rel="icon" href={FAVICON} />
+        <link rel="icon" href="/favicon.ico" sizes="48x48" />
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+        <link rel="manifest" href="/site.webmanifest" />
+        <meta name="theme-color" content="#0A101E" />
       </head>
       <body data-lang={lang}>
         <div class="ua-flag" aria-hidden="true"></div>
@@ -89,7 +90,10 @@ export function Layout(o: LayoutProps) {
         <header class="masthead">
           <h1 class="brand">
             <a href={langPath(lang, "/")}>
-              Hot <span class="glow">Takes</span>
+              <BrandMark />
+              <span>
+                Hot <span class="glow">Takes</span>
+              </span>
             </a>
           </h1>
           <p class="tagline">{t(lang, "site.tagline")}</p>
@@ -97,6 +101,7 @@ export function Layout(o: LayoutProps) {
             <a href={langPath(lang, "/")}>{t(lang, "nav.today")}</a>
             <a href={langPath(lang, "/archive")}>{t(lang, "nav.archive")}</a>
             <a href={langPath(lang, "/oracle")}>{t(lang, "nav.oracle")}</a>
+            <a href={langPath(lang, "/how")}>{t(lang, "nav.how")}</a>
           </nav>
         </header>
         <main id="main">{o.children}</main>
@@ -116,6 +121,37 @@ export function Layout(o: LayoutProps) {
         <script src="/client.js" defer></script>
       </body>
     </html>
+  );
+}
+
+/** The brand emblem (same geometry as favicon.svg), inline for the masthead. */
+function BrandMark() {
+  return (
+    <svg
+      class="brand-mark"
+      viewBox="0 0 512 512"
+      aria-hidden="true"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <defs>
+        <linearGradient id="bmg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#0E1626" />
+          <stop offset="1" stop-color="#1B2B4A" />
+        </linearGradient>
+      </defs>
+      <rect width="512" height="512" rx="116" fill="url(#bmg)" />
+      <path
+        class="brand-flame"
+        d="M262 84 C 292 148, 352 186, 348 262 C 346 306, 316 336, 276 344 L 236 344 C 196 336, 166 304, 166 258 C 166 196, 226 158, 244 106 C 250 92, 256 86, 262 84 Z"
+        fill="#F08A6A"
+      />
+      <path
+        class="brand-flame-inner"
+        d="M256 176 C 268 208, 300 226, 298 266 C 296 292, 280 308, 258 312 C 234 310, 216 292, 216 264 C 216 228, 246 208, 256 176 Z"
+        fill="#FFC876"
+      />
+      <circle cx="257" cy="412" r="38" fill="#5B9BFF" />
+    </svg>
   );
 }
 
