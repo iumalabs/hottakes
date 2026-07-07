@@ -31,15 +31,16 @@ English is the primary locale (`/`), Russian is a translation (`/ru/...`).
 
 ```sh
 deno task dev                # wrangler dev with --test-scheduled
+deno task build              # install deps + typecheck (used by CI/Workers Builds)
 deno task test               # deno test -A test/
-deno task lint               # deno lint (JSX rules included)
-deno task fmt                # deno fmt --check
+deno task lint               # deno lint + deno fmt --check
 deno task check              # typecheck the worker entrypoint
-deno task deploy             # deploy to the PREVIEW worker; production deploys
-                             # only via GitHub Actions on merge to main
 deno task db:migrate:local   # apply migrations to the local D1
 deno task db:migrate:remote  # apply migrations to the remote D1
 deno task seed               # insert demo issue/prediction/roast (local)
+
+# There is NO local deploy task on purpose: every deployment goes through
+# GitHub — see "Deployments" below.
 ```
 
 Local quick start:
@@ -75,8 +76,9 @@ deno run -A npm:wrangler@latest kv namespace create hottakes-kv
 
 ```sh
 deno task db:migrate:remote
-deno task deploy
 ```
+
+Then push — deployments happen from GitHub (see "Deployments").
 
 ### 2. Secrets
 
@@ -137,12 +139,32 @@ Service Auth token), scope it to e.g. `hottakes.dev/preview*`, and have the
 consumer send `CF-Access-Client-Id`/`CF-Access-Client-Secret`; the Worker would
 verify the resulting JWT the same way with that app's AUD.
 
-### 6. Preview environment
+### 6. Deployments (all through GitHub, no local deploys)
 
-`deno task deploy` deploys the same code as `hottakes-preview` on workers.dev
-(shared D1/KV, cron disabled, `X-Robots-Tag: noindex` on every response). Review
-there, then open a PR — merging to `main` deploys production via GitHub Actions.
-There is deliberately no local production deploy task.
+Two pipelines, zero local deploy commands:
+
+1. **Preview — Cloudflare Workers Builds (GitHub integration), non-main
+   branches.** Push any branch → Cloudflare builds and deploys the
+   `hottakes-preview` Worker (`https://hottakes-preview.<account>.workers.dev`;
+   shared D1/KV, cron disabled, `X-Robots-Tag: noindex` on every response).
+
+   Dashboard setup — Workers & Pages → **hottakes-preview** → Settings → Builds
+   → Connect repository `maksimyugai/hottakes`:
+
+   | Field          | Value                                                                                                                          |
+   | -------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+   | Build command  | `deno task build`                                                                                                              |
+   | Deploy command | `deno run -A npm:wrangler@latest deploy --env preview`                                                                         |
+   | Branches       | build non-production branches; the deploy command always targets the preview env, so this integration never touches production |
+
+   The Workers Builds image ships with Deno preinstalled, so `deno task` works
+   as-is; `deno task build` also runs `deno install`, creating the
+   `node_modules` that wrangler's bundler needs.
+
+2. **Production — GitHub Actions, `main` only.** Merging a PR to `main` runs
+   `.github/workflows/deploy.yml`: tests → remote D1 migrations →
+   `wrangler deploy`. Requires the `CLOUDFLARE_API_TOKEN` /
+   `CLOUDFLARE_ACCOUNT_ID` repository secrets (see CI/CD below).
 
 To lock the preview behind Cloudflare Access: create a self-hosted Access app
 for `hottakes-preview.<account>.workers.dev`, then set the secret
@@ -159,9 +181,9 @@ but unindexed. Preview secrets are separate: set `TURNSTILE_SECRET` and
   scanning over full history) and semgrep (`p/security-audit`, `p/secrets`,
   `p/typescript`).
 - **Merges to `main`** run `.github/workflows/deploy.yml`: tests → remote D1
-  migrations → production deploy. Production deploys ONLY from `main` via CI —
-  there is no local production deploy task; `deno task deploy` targets the
-  preview worker.
+  migrations → production deploy. Production deploys ONLY from `main` via CI;
+  non-main branches deploy to the preview Worker via Cloudflare Workers Builds
+  (section 6).
 
 Required repository secrets (Settings → Secrets and variables → Actions):
 

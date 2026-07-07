@@ -7,7 +7,7 @@
   },
   "tasks": {
     "dev": "deno install --allow-scripts && deno run -A npm:wrangler@latest dev --test-scheduled",
-    "deploy": "deno install --allow-scripts && deno run -A npm:wrangler@latest deploy --env preview",
+    "build": "deno install --allow-scripts && deno check src/index.ts",
     "test": "deno test -A test/",
     "lint": "deno lint && deno fmt --check",
     "check": "deno check src/index.ts",
