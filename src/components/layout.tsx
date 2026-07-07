@@ -16,9 +16,6 @@ export interface LayoutProps {
 const FONTS_CSS =
   "https://fonts.googleapis.com/css2?family=Piazzolla:ital,opsz,wght@0,8..30,400;0,8..30,600;0,8..30,700;1,8..30,400&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap";
 
-const FAVICON =
-  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%94%A5%3C/text%3E%3C/svg%3E";
-
 export function Layout(o: LayoutProps) {
   const { lang } = o;
   const canonical = canonicalUrl(lang, o.path);
@@ -70,7 +67,11 @@ export function Layout(o: LayoutProps) {
         />
         <link rel="stylesheet" href={FONTS_CSS} />
         <link rel="stylesheet" href="/styles.css" />
-        <link rel="icon" href={FAVICON} />
+        <link rel="icon" href="/favicon.ico" sizes="48x48" />
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+        <link rel="manifest" href="/site.webmanifest" />
+        <meta name="theme-color" content="#0A101E" />
       </head>
       <body data-lang={lang}>
         <div class="ua-flag" aria-hidden="true"></div>
