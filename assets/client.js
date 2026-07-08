@@ -328,3 +328,31 @@
     el.classList.add("pop");
   });
 })();
+
+/* ---------- admin link (shown only if Cloudflare Access lets us in) ---------- */
+(() => {
+  "use strict";
+
+  const slot = document.getElementById("admin-nav-slot");
+  if (!slot) return;
+
+  // redirect: "manual" — if Access isn't satisfied it redirects to a login
+  // page (not JSON); we must not follow that redirect or try to parse HTML
+  // as JSON. Any failure here (network, non-200, non-JSON) is silently
+  // treated as "not admin" — no console noise, the link just never appears.
+  fetch("/admin/whoami", { redirect: "manual" })
+    .then((res) => {
+      if (!res.ok) return null;
+      const ct = res.headers.get("content-type") || "";
+      if (!ct.includes("application/json")) return null;
+      return res.json();
+    })
+    .then((data) => {
+      if (!data || !data.email) return;
+      const a = document.createElement("a");
+      a.href = "/admin";
+      a.textContent = "admin";
+      slot.appendChild(a);
+    })
+    .catch(() => {/* not admin — stay silent */});
+})();

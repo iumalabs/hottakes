@@ -138,6 +138,24 @@ against `ADMIN_ACCESS_AUD`, and `iss` against the team domain. A spoofed header
 without a valid signature is rejected with 403; if Access is not configured yet,
 `/admin` fails closed with 503.
 
+**Admin nav button.** Every public page probes `GET /admin/whoami` on load
+(`assets/client.js`) and shows an "admin" link in the nav only on a JSON `200`
+with an `email`. The button carries zero security weight by itself — it's pure
+UX, reachable only because the same Access-JWT middleware already guards
+`/admin/*`; a spoofed or missing token still gets a real 403/503 from
+`/admin/whoami` and the link never renders. `fetch(..., { redirect: "manual" })`
+plus a `content-type` check keep an Access login-page redirect from being parsed
+as JSON.
+
+**Editable system prompts.** `/admin` lists every AI system prompt
+(cluster/generate/predict/verify/roast — see `src/lib/prompts.ts`) in its own
+form, prefilled with the live effective text. Saving writes a KV override
+(`prompt:{key}`) that the pipeline and roast endpoint pick up on their next call
+via `getPrompt()`; "reset to default" deletes the override. The registry
+intentionally lives in `src/lib/`, not `src/ai/`, so the admin page (which
+`deno task check:ai` forbids from importing `src/ai/*`) can read prompt text and
+metadata without pulling in any AI-calling code.
+
 **Bonus (documented, not built):** for a private preview of tomorrow's draft
 issue, create a second Access application in **service auth** mode (Access →
 Service Auth token), scope it to e.g. `hottakes.dev/preview*`, and have the

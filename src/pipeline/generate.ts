@@ -1,7 +1,8 @@
 import type { Env, HarvestItem } from "../types.ts";
 import { aiChat } from "../ai/gateway.ts";
 import { EDITORIAL_MODEL } from "../ai/models.ts";
-import { GENERATE_SYSTEM, generateUser } from "../ai/prompts.ts";
+import { generateUser } from "../ai/prompts.ts";
+import { getPrompt } from "../lib/prompts.ts";
 import { parseIssueTakes } from "./parsers.ts";
 import { clusterTopStory } from "./cluster.ts";
 
@@ -17,7 +18,7 @@ export async function generateIssue(
   const { cluster, storyItems } = await clusterTopStory(env, items);
 
   const takesRaw = await aiChat(env, EDITORIAL_MODEL, [
-    { role: "system", content: GENERATE_SYSTEM },
+    { role: "system", content: await getPrompt(env, "generate") },
     { role: "user", content: generateUser(cluster.story_title, storyItems) },
   ], { maxTokens: 3200, temperature: 0.75 });
   const takes = parseIssueTakes(takesRaw);
@@ -80,7 +81,7 @@ export async function regenerateTake(
   const cluster = JSON.parse(issue.raw_cluster_json) as { story_title: string };
 
   const takesRaw = await aiChat(env, EDITORIAL_MODEL, [
-    { role: "system", content: GENERATE_SYSTEM },
+    { role: "system", content: await getPrompt(env, "generate") },
     {
       role: "user",
       content: generateUser(

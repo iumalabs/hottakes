@@ -105,6 +105,7 @@ export function Layout(o: LayoutProps) {
             <a href={langPath(lang, "/archive")}>{t(lang, "nav.archive")}</a>
             <a href={langPath(lang, "/oracle")}>{t(lang, "nav.oracle")}</a>
             <a href={langPath(lang, "/how")}>{t(lang, "nav.how")}</a>
+            <span id="admin-nav-slot"></span>
           </nav>
         </header>
         <main id="main">{o.children}</main>
