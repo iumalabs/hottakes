@@ -1,7 +1,8 @@
 import type { Env } from "../types.ts";
 import { aiChat } from "../ai/gateway.ts";
 import { EDITORIAL_MODEL } from "../ai/models.ts";
-import { PREDICT_SYSTEM, predictUser } from "../ai/prompts.ts";
+import { predictUser } from "../ai/prompts.ts";
+import { getPrompt } from "../lib/prompts.ts";
 import { parsePrediction } from "./parsers.ts";
 
 /** Monday (UTC): one new Oracle prediction per week. Returns true if created. */
@@ -19,7 +20,7 @@ export async function maybePredict(env: Env, date: string): Promise<boolean> {
   if (week.results.length === 0) return false;
 
   const raw = await aiChat(env, EDITORIAL_MODEL, [
-    { role: "system", content: PREDICT_SYSTEM },
+    { role: "system", content: await getPrompt(env, "predict") },
     { role: "user", content: predictUser(week.results) },
   ], { maxTokens: 400, temperature: 0.8 });
   const p = parsePrediction(raw);

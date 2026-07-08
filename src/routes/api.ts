@@ -7,7 +7,8 @@ import { verifyTurnstile } from "../lib/turnstile.ts";
 import { getCounter, incrCounter, overLimit, sha256Hex } from "../lib/kv.ts";
 import { aiChat } from "../ai/gateway.ts";
 import { ROAST_MODEL } from "../ai/models.ts";
-import { ROAST_SYSTEM, roastUser } from "../ai/prompts.ts";
+import { roastUser } from "../ai/prompts.ts";
+import { getPrompt } from "../lib/prompts.ts";
 import { parseRoast } from "../pipeline/parsers.ts";
 import { nanoid } from "../lib/nanoid.ts";
 import { t } from "../lib/i18n.ts";
@@ -101,7 +102,7 @@ api.post("/roast", async (c) => {
   let roast: { roast: string; score: number; safe: boolean };
   try {
     const raw = await aiChat(c.env, ROAST_MODEL, [
-      { role: "system", content: ROAST_SYSTEM },
+      { role: "system", content: await getPrompt(c.env, "roast") },
       { role: "user", content: roastUser(text, lang) },
     ], { maxTokens: 500, temperature: 0.85 });
     roast = parseRoast(raw);

@@ -1,13 +1,20 @@
 import type { Env } from "../types.ts";
 import { todayUtc } from "../lib/dates.ts";
 import { DEFAULT_FEEDS, getFeedList } from "../pipeline/harvest.ts";
+import { PROMPT_DEFS } from "../lib/prompts.ts";
 
 const ADMIN_CSS =
   `body{font-family:monospace;background:#0A101E;color:#cdd7ea;padding:2rem;max-width:70rem;margin:auto}
 h1,h2{color:#5B9BFF} table{border-collapse:collapse;width:100%} td,th{border:1px solid #2a3a5c;padding:.3rem .5rem;text-align:left;font-size:.85rem}
-form{margin:.5rem 0} textarea{width:100%;min-height:8rem;background:#16233C;color:#cdd7ea;border:1px solid #2a3a5c}
+form{margin:.5rem 0} textarea{width:100%;min-height:8rem;background:#16233C;color:#cdd7ea;border:1px solid #2a3a5c;font-family:monospace;font-size:.82rem}
 button,input,select{background:#16233C;color:#cdd7ea;border:1px solid #5B9BFF;padding:.3rem .8rem;cursor:pointer}
-.err{color:#F08A6A}.ok{color:#67D9A3}`;
+.err{color:#F08A6A}.ok{color:#67D9A3}
+.prompt-card{border:1px solid #2a3a5c;border-radius:8px;padding:1rem;margin-bottom:1.2rem}
+.prompt-head{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;flex-wrap:wrap}
+.prompt-desc{color:#8FA3C8;font-size:.82rem;margin:.2rem 0 .6rem}
+.prompt-badge{font-size:.72rem;padding:.1rem .5rem;border-radius:999px;border:1px solid #5B9BFF}
+.prompt-badge.custom{color:#F08A6A;border-color:#F08A6A}
+.prompt-actions{display:flex;gap:.6rem;margin-top:.5rem}`;
 
 export async function AdminPage({ env }: { env: Env }) {
   const logs = await env.DB.prepare(
@@ -17,6 +24,12 @@ export async function AdminPage({ env }: { env: Env }) {
   const roasts = await env.DB.prepare(
     "SELECT id, score, visible, substr(input_text, 1, 80) AS input_text FROM roasts ORDER BY created_at DESC LIMIT 20",
   ).all<{ id: string; score: number; visible: number; input_text: string }>();
+  const prompts = await Promise.all(
+    PROMPT_DEFS.map(async (def) => ({
+      def,
+      override: await env.KV.get(`prompt:${def.key}`),
+    })),
+  );
 
   return (
     <html lang="en">
@@ -41,6 +54,33 @@ export async function AdminPage({ env }: { env: Env }) {
           <input name="date" placeholder="YYYY-MM-DD" value={todayUtc()} />
           <button type="submit">regenerate take</button>
         </form>
+        <h2>system prompts</h2>
+        {prompts.map(({ def, override }) => (
+          <div class="prompt-card" key={def.key}>
+            <div class="prompt-head">
+              <strong>{def.label}</strong>
+              <span class={`prompt-badge${override ? " custom" : ""}`}>
+                {override ? "custom" : "default"}
+              </span>
+            </div>
+            <p class="prompt-desc">{def.description}</p>
+            <form method="post" action="/admin/prompts">
+              <input type="hidden" name="key" value={def.key} />
+              <textarea name="text" rows={12}>
+                {override ?? def.default}
+              </textarea>
+              <div class="prompt-actions">
+                <button type="submit">save</button>
+              </div>
+            </form>
+            {override && (
+              <form method="post" action="/admin/prompts/reset">
+                <input type="hidden" name="key" value={def.key} />
+                <button type="submit">reset to default</button>
+              </form>
+            )}
+          </div>
+        ))}
         <h2>feeds (KV)</h2>
         <form method="post" action="/admin/feeds">
           <textarea name="feeds">{JSON.stringify(feeds, null, 2)}</textarea>

@@ -1,7 +1,8 @@
 import type { Env, Prediction } from "../types.ts";
 import { aiChat } from "../ai/gateway.ts";
 import { EDITORIAL_MODEL } from "../ai/models.ts";
-import { VERIFY_SYSTEM, verifyUser } from "../ai/prompts.ts";
+import { verifyUser } from "../ai/prompts.ts";
+import { getPrompt } from "../lib/prompts.ts";
 import { parseVerdict } from "./parsers.ts";
 
 /**
@@ -19,7 +20,7 @@ export async function verifyDue(env: Env, date: string): Promise<number> {
     ).bind(pred.made_at, date).all<{ title: string; summary: string }>();
 
     const raw = await aiChat(env, EDITORIAL_MODEL, [
-      { role: "system", content: VERIFY_SYSTEM },
+      { role: "system", content: await getPrompt(env, "verify") },
       { role: "user", content: verifyUser(pred.text_en, evidence.results) },
     ], { maxTokens: 400, temperature: 0.1 });
     const v = parseVerdict(raw);

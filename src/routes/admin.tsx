@@ -5,13 +5,19 @@ import { runDailyPipeline } from "../pipeline/run.ts";
 import { todayUtc } from "../lib/dates.ts";
 import { regenerateTake } from "../pipeline/generate.ts";
 import { AdminPage } from "../pages/admin.tsx";
+import { isPromptKey } from "../lib/prompts.ts";
+
+type AdminEnv = AppEnv & { Variables: { adminEmail?: string } };
 
 /**
  * /admin — behind Cloudflare Access. The JWT in Cf-Access-Jwt-Assertion is
  * verified cryptographically on every request (middleware); header presence
  * alone is never trusted. Fails closed with 503 when Access is unconfigured.
+ * The verified email (if the JWT carries one) is stashed on the context for
+ * /admin/whoami, which the public UI uses to decide whether to show the
+ * "admin" link at all — that check is a UX nicety, not the security boundary.
  */
-export const admin = new Hono<AppEnv>();
+export const admin = new Hono<AdminEnv>();
 
 admin.use("*", async (c, next) => {
   const env = c.env;
@@ -33,10 +39,36 @@ admin.use("*", async (c, next) => {
   if (!result.ok) {
     return c.json({ error: `access denied: ${result.reason}` }, 403);
   }
+  c.set("adminEmail", result.email);
   await next();
 });
 
+/**
+ * Lightweight "am I an admin" check for the public-page button — see
+ * assets/client.js. Only reachable at all once the middleware above has
+ * already verified the Access JWT, so a 200 here is trustworthy.
+ */
+admin.get("/whoami", (c) => c.json({ email: c.get("adminEmail") ?? null }));
+
 admin.get("/", async (c) => c.html(await AdminPage({ env: c.env })));
+
+admin.post("/prompts", async (c) => {
+  const form = await c.req.raw.formData();
+  const key = String(form.get("key"));
+  const text = String(form.get("text") ?? "").trim();
+  if (!isPromptKey(key)) return c.json({ error: "unknown prompt key" }, 400);
+  if (!text) return c.json({ error: "prompt text cannot be empty" }, 400);
+  await c.env.KV.put(`prompt:${key}`, text);
+  return c.redirect("/admin", 303);
+});
+
+admin.post("/prompts/reset", async (c) => {
+  const form = await c.req.raw.formData();
+  const key = String(form.get("key"));
+  if (!isPromptKey(key)) return c.json({ error: "unknown prompt key" }, 400);
+  await c.env.KV.delete(`prompt:${key}`);
+  return c.redirect("/admin", 303);
+});
 
 admin.post("/rerun", (c) => {
   c.executionCtx.waitUntil(runDailyPipeline(c.env, todayUtc()));
