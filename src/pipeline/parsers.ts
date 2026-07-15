@@ -17,12 +17,45 @@ export function extractJson(text: string): Record<string, unknown> {
   return parsed as Record<string, unknown>;
 }
 
+/**
+ * Scripts with no legitimate use in Hot Takes content (EN original + RU
+ * translation only — see src/content/i18n.ts). Models occasionally leak a
+ * stray token from another language into an otherwise-correct field (e.g. a
+ * Korean word inside a Russian headline); treat that as a malformed response
+ * rather than publish garbled text. Deliberately does NOT flag Latin or
+ * Cyrillic mixing — that's expected (product names, brands, punctuation).
+ *
+ * Ranges (all \uXXXX escapes, no literal glyphs, to avoid encoding mishaps):
+ *   \u0590-\u05FF Hebrew          \u0600-\u06FF Arabic
+ *   \u0900-\u097F Devanagari      \u0E00-\u0E7F Thai
+ *   \u3040-\u30FF Hiragana/Katakana
+ *   \u3400-\u4DBF CJK Ext-A       \u4E00-\u9FFF CJK Unified
+ *   \uAC00-\uD7A3 Hangul syllables \uF900-\uFAFF CJK Compatibility
+ *   \uFF00-\uFFEF Halfwidth/Fullwidth Forms
+ */
+const FOREIGN_SCRIPT_RE =
+  /[\u0590-\u05FF\u0600-\u06FF\u0900-\u097F\u0E00-\u0E7F\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7A3\uF900-\uFAFF\uFF00-\uFFEF]/;
+
+function assertNoForeignScript(value: string, field: string): void {
+  const match = FOREIGN_SCRIPT_RE.exec(value);
+  if (match) {
+    const codePoint = match[0].codePointAt(0)!.toString(16).toUpperCase();
+    throw new Error(
+      `${field} contains an unexpected script (char "${
+        match[0]
+      }" U+${codePoint}) — likely a foreign-language leak`,
+    );
+  }
+}
+
 function str(obj: Record<string, unknown>, key: string, maxLen = 4000): string {
   const v = obj[key];
   if (typeof v !== "string" || !v.trim()) {
     throw new Error(`missing/empty string field: ${key}`);
   }
-  return v.trim().slice(0, maxLen);
+  const trimmed = v.trim().slice(0, maxLen);
+  assertNoForeignScript(trimmed, key);
+  return trimmed;
 }
 
 export interface ClusterResult {
