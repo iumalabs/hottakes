@@ -54,6 +54,15 @@ export async function AdminPage({ env }: { env: Env }) {
           <input name="date" placeholder="YYYY-MM-DD" value={todayUtc()} />
           <button type="submit">regenerate take</button>
         </form>
+        <form method="post" action="/admin/regen-issue">
+          <input name="date" placeholder="YYYY-MM-DD" value={todayUtc()} />
+          <button type="submit">
+            regenerate whole issue (headline + all takes)
+          </button>
+          <span>
+            {" "}reuses that date's harvested items; upserts, keeps issue_no
+          </span>
+        </form>
         <h2>system prompts</h2>
         {prompts.map(({ def, override }) => (
           <div class="prompt-card" key={def.key}>

@@ -3,9 +3,10 @@ import type { AppEnv } from "../context.ts";
 import { kvCachedCertsProvider, verifyAccessJwt } from "../lib/access-jwt.ts";
 import { runDailyPipeline } from "../pipeline/run.ts";
 import { todayUtc } from "../lib/dates.ts";
-import { regenerateTake } from "../pipeline/generate.ts";
+import { generateIssue, regenerateTake } from "../pipeline/generate.ts";
 import { AdminPage } from "../pages/admin.tsx";
 import { isPromptKey } from "../lib/prompts.ts";
+import type { HarvestItem } from "../types.ts";
 
 type AdminEnv = AppEnv & { Variables: { adminEmail?: string } };
 
@@ -90,6 +91,30 @@ admin.post("/regen", async (c) => {
     date,
     persona as "skeptic" | "optimist" | "analyst",
   );
+  return c.redirect("/admin", 303);
+});
+
+/**
+ * Full issue regen (headline + all three takes) for a past date, reusing
+ * that date's already-harvested rows (14-day rolling window). Idempotent —
+ * upserts by date, issue_no is preserved. Useful when a published issue
+ * needs redoing under updated parser guardrails (e.g. a foreign-script leak
+ * that predates a validation fix — the fix only rejects *new* AI output, it
+ * doesn't retroactively clean already-stored rows).
+ */
+admin.post("/regen-issue", async (c) => {
+  const form = await c.req.raw.formData();
+  const date = String(form.get("date"));
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    return c.json({ error: "bad date" }, 400);
+  }
+  const harvest = await c.env.DB.prepare(
+    "SELECT date, source, title, url, summary FROM harvest WHERE date = ?",
+  ).bind(date).all<HarvestItem>();
+  if (harvest.results.length === 0) {
+    return c.json({ error: `no harvested items for ${date}` }, 400);
+  }
+  await generateIssue(c.env, date, harvest.results);
   return c.redirect("/admin", 303);
 });
 
