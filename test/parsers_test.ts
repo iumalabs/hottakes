@@ -64,6 +64,30 @@ Deno.test("parseIssueTakes: missing field throws", () => {
   assertThrows(() => parseIssueTakes(JSON.stringify(empty)));
 });
 
+Deno.test("parseIssueTakes: rejects a foreign-script leak in a translated field", () => {
+  // Hangul syllable leaking into what should be a pure-Russian field.
+  const leaked = {
+    ...JSON.parse(GOOD_TAKES),
+    headline_ru: "데이터-캄터 Заголовок",
+  };
+  assertThrows(
+    () => parseIssueTakes(JSON.stringify(leaked)),
+    Error,
+    "unexpected script",
+  );
+});
+
+Deno.test("parseIssueTakes: accepts legit Latin/Cyrillic mixing (brand names, punctuation)", () => {
+  const mixed = {
+    ...JSON.parse(GOOD_TAKES),
+    headline_en: "OpenAI ships GPT-5, Xbox says — no thanks",
+    headline_ru: "OpenAI выпустил GPT-5, Xbox говорит — нет, спасибо",
+  };
+  const r = parseIssueTakes(JSON.stringify(mixed));
+  assertEquals(r.headline_en, mixed.headline_en);
+  assertEquals(r.headline_ru, mixed.headline_ru);
+});
+
 Deno.test("parsePrediction: good and bad", () => {
   const r = parsePrediction('{"text_en":"X will ship","text_ru":"X выйдет"}');
   assertEquals(r.text_en, "X will ship");
