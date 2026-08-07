@@ -15,14 +15,17 @@ export interface RouteSpec {
   pattern: RegExp;
 }
 
+/** Escapes every regex metacharacter, not just the dots this manifest happens to contain. */
+function escapeRegExp(literal: string): string {
+  return literal.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 function route(method: "GET" | "POST", path: string): RouteSpec {
   const pattern = new RegExp(
     "^" +
       path
         .split("/")
-        .map((seg) =>
-          seg.startsWith(":") ? "[^/]+" : seg.replace(/[.]/g, "\\.")
-        )
+        .map((seg) => seg.startsWith(":") ? "[^/]+" : escapeRegExp(seg))
         .join("/") +
       "$",
   );
