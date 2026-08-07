@@ -18,20 +18,26 @@
     "db:migrate:remote": "deno run -A npm:wrangler@latest d1 migrations apply hottakes-db --remote",
     "seed": "deno run -A npm:wrangler@latest d1 execute hottakes-db --local --file=scripts/seed.sql",
     "hooks:install": "git config core.hooksPath .githooks",
-    "check:ai": "deno run --allow-read scripts/check_ai_isolation.ts"
+    "check:ai": "deno run --allow-read scripts/check_ai_isolation.ts",
+    "test:e2e:install": "deno run -A npm:playwright install chromium",
+    "test:e2e": "deno run -A e2e/run.ts"
   },
   "fmt": {
     "exclude": [
       "node_modules/",
       ".wrangler/",
-      "assets/doodles/"
+      "assets/doodles/",
+      "e2e/.state/",
+      "e2e/.artifacts/"
     ]
   },
   "lint": {
     "exclude": [
       "node_modules/",
       ".wrangler/",
-      "assets/"
+      "assets/",
+      "e2e/.state/",
+      "e2e/.artifacts/"
     ],
     "rules": {
       "exclude": [
@@ -41,7 +47,9 @@
   },
   "exclude": [
     "node_modules/",
-    ".wrangler/"
+    ".wrangler/",
+    "e2e/.state/",
+    "e2e/.artifacts/"
   ],
   "compilerOptions": {
     "jsx": "react-jsx",
