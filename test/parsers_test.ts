@@ -105,6 +105,40 @@ Deno.test("parseVerdict: valid statuses only", () => {
   assertThrows(() => parseVerdict('{"status":"hit","verdict_en":"yes"}'));
 });
 
+// Regression coverage for https://github.com/maksimyugai/hottakes/issues/14:
+// small instruct models writing casual prose habitually backslash-escape a
+// straight quote (e.g. `it\'s`), which is not valid JSON and used to throw
+// "Bad escaped character in JSON" straight out of extractJson().
+
+Deno.test("extractJson: repairs an invalid backslash-escaped apostrophe", () => {
+  // Raw model output containing `it\'s` — invalid JSON, the real failure mode.
+  const raw = '{"a":"it\\\'s broken"}';
+  const obj = extractJson(raw);
+  assertEquals(obj.a, "it's broken");
+});
+
+Deno.test("extractJson: preserves a valid \\\\ escape while fixing an invalid one elsewhere", () => {
+  // "back\\slash" = a valid escaped backslash (must survive untouched);
+  // "it\'s" = the invalid escape (must be repaired). Guards against the
+  // repair pass misreading the second half of a valid \\ pair as the start
+  // of a new, invalid escape.
+  const raw = '{"a":"back\\\\slash and it\\\'s broken"}';
+  const obj = extractJson(raw);
+  assertEquals(obj.a, "back\\slash and it's broken");
+});
+
+Deno.test("extractJson: non-escape corruption still throws (repair doesn't mask real errors)", () => {
+  assertThrows(() => extractJson('{"a": this is not valid json at all}'));
+});
+
+Deno.test("parseRoast: repairs the exact failure mode from issue #14", () => {
+  const raw =
+    '{"roast":"it\\\'s giving Juicero, not disruption","score":3,"safe":true}';
+  const r = parseRoast(raw);
+  assertEquals(r.roast, "it's giving Juicero, not disruption");
+  assertEquals(r.score, 3);
+});
+
 Deno.test("parseRoast: clamps score, tolerates string score", () => {
   assertEquals(parseRoast('{"roast":"meh","score":15,"safe":true}').score, 10);
   assertEquals(parseRoast('{"roast":"meh","score":"-3","safe":true}').score, 0);

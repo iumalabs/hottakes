@@ -10,11 +10,65 @@ export function extractJson(text: string): Record<string, unknown> {
   if (start === -1 || end === -1 || end <= start) {
     throw new Error("no JSON object in model output");
   }
-  const parsed = JSON.parse(text.slice(start, end + 1));
+  const parsed = parseJsonLenient(text.slice(start, end + 1));
   if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
     throw new Error("model output is not a JSON object");
   }
   return parsed as Record<string, unknown>;
+}
+
+const VALID_JSON_ESCAPE_CHARS = new Set([
+  '"',
+  "\\",
+  "/",
+  "b",
+  "f",
+  "n",
+  "r",
+  "t",
+  "u",
+]);
+
+/**
+ * Small instruct models writing casual, apostrophe-heavy prose (roast text
+ * especially) habitually backslash-escape characters JSON never allows
+ * escaping — most often a straight quote, e.g. `it\'s` — which is not valid
+ * JSON and makes JSON.parse throw. Repairs those by dropping the stray
+ * backslash and keeping the literal character; leaves valid escape pairs
+ * (\", \\, \n, \uXXXX, ...) untouched.
+ */
+function repairInvalidJsonEscapes(raw: string): string {
+  let out = "";
+  for (let i = 0; i < raw.length; i++) {
+    const ch = raw[i];
+    if (ch === "\\" && i + 1 < raw.length) {
+      const next = raw[i + 1];
+      out += VALID_JSON_ESCAPE_CHARS.has(next) ? ch + next : next;
+      i++; // always consume the character following the backslash
+    } else {
+      out += ch;
+    }
+  }
+  return out;
+}
+
+/**
+ * JSON.parse with one repair retry on a strict-parse failure. Well-formed
+ * input is never rewritten — the repair pass only runs after JSON.parse has
+ * already thrown, and if the repaired text still doesn't parse, the
+ * *original* error is what surfaces (it's the more meaningful one for
+ * genuinely malformed output, not the repair's confusing second failure).
+ */
+function parseJsonLenient(slice: string): unknown {
+  try {
+    return JSON.parse(slice);
+  } catch (firstError) {
+    try {
+      return JSON.parse(repairInvalidJsonEscapes(slice));
+    } catch {
+      throw firstError;
+    }
+  }
 }
 
 /**
