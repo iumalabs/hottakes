@@ -3,3 +3,5 @@ node_modules/
 .dev.vars
 deno.lock
 .claude/
+e2e/.state/
+e2e/.artifacts/

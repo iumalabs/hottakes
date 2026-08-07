@@ -200,20 +200,24 @@ unindexed.
 
 ### 7. CI/CD (GitHub Actions)
 
-- **Pull requests to `main`** run `.github/workflows/ci.yml`: formatting, lint,
-  typecheck (worker + client), the AI-isolation check, tests, a dry-run bundle,
-  plus security checks — gitleaks (secret scanning over full history) and
-  semgrep (`p/security-audit`, `p/secrets`, `p/typescript`).
+- **Pull requests to `main`** run `.github/workflows/ci.yml`:
+  - `static-analysis` — formatting, lint, typecheck (worker + client), the
+    AI-isolation check, `test/` unit tests, a dry-run bundle.
+  - `e2e` — the Playwright suite in `e2e/` against an isolated local
+    `wrangler dev` (real D1/KV emulation, real Workers AI calls). Gates the PR
+    on both test pass/fail and 100% business-route coverage — see
+    `e2e/README.md`.
+  - `secret-scan` (gitleaks, full history), `sast` (semgrep), `codeql`.
 - **Merges to `main`**: Cloudflare Workers Builds deploys production (section
   6); `.github/workflows/migrate.yml` applies D1 migrations when `migrations/**`
   changed.
 
 Required repository secrets (Settings → Secrets and variables → Actions):
 
-| Secret                  | Value                                                            |
-| ----------------------- | ---------------------------------------------------------------- |
-| `CLOUDFLARE_API_TOKEN`  | API token with Workers Scripts: Edit, D1: Edit, Workers KV: Edit |
-| `CLOUDFLARE_ACCOUNT_ID` | Your Cloudflare account id                                       |
+| Secret                  | Value                                                                                                                                 |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `CLOUDFLARE_API_TOKEN`  | API token with Workers Scripts: Edit, D1: Edit, Workers KV: Edit, Workers AI: Edit (AI scope is for the `e2e` job's real roast calls) |
+| `CLOUDFLARE_ACCOUNT_ID` | Your Cloudflare account id                                                                                                            |
 
 ### 8. Custom domain (manual, owner step)
 
@@ -312,4 +316,6 @@ src/
   content/i18n.ts   EN/RU UI strings (the only file containing Russian)
 assets/             styles.css, client.js (served via Workers Assets)
 test/               parsers, access-jwt, router, i18n, rate limiter, feed parser
+e2e/                Playwright/Deno e2e suite + 100% business-route coverage
+                    gate (`deno task test:e2e`) — see e2e/README.md
 ```
