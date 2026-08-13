@@ -64,7 +64,7 @@ export async function startServer(): Promise<RunningServer> {
       // Access-JWT rejection path (403) instead of the "not configured" 503.
       "--var",
       `ADMIN_ACCESS_AUD:${ADMIN_ACCESS_AUD}`,
-      // Production's Turnstile sitekey is hostname-locked to hottakes.dev /
+      // Production's Turnstile sitekey is hostname-locked to hottakes.iuma.dev /
       // *.workers.dev and fails (110200) on localhost — swap in Cloudflare's
       // universal always-pass test sitekey for this run only.
       "--var",

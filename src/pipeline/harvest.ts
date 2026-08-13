@@ -101,7 +101,7 @@ async function fetchFeed(url: string, timeoutMs = 15000): Promise<string> {
   const res = await fetch(url, {
     signal: AbortSignal.timeout(timeoutMs),
     headers: {
-      "User-Agent": "hottakes.dev feed harvester (autonomous, be nice)",
+      "User-Agent": "hottakes.iuma.dev feed harvester (autonomous, be nice)",
     },
   });
   if (!res.ok) throw new Error(`feed ${url}: HTTP ${res.status}`);

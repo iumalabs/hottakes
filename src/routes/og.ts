@@ -121,7 +121,7 @@ export function issueOgHtml(issue: Issue): string {
     <div style="display: flex; width: 26px; height: 26px; border-radius: 50%; background: #F08A6A;"></div>
     <div style="display: flex; width: 26px; height: 26px; border-radius: 50%; background: #67D9A3;"></div>
     <div style="display: flex; width: 26px; height: 26px; border-radius: 50%; background: #7FB4F5;"></div>
-    <div style="display: flex; font-family: 'JetBrains Mono'; font-size: 24px; color: #8FA3C8; margin-left: 12px;">three takes · no humans involved · hottakes.dev</div>
+    <div style="display: flex; font-family: 'JetBrains Mono'; font-size: 24px; color: #8FA3C8; margin-left: 12px;">three takes · no humans involved · hottakes.iuma.dev</div>
   </div>
 </div>`;
 }
@@ -140,7 +140,7 @@ export function roastOgHtml(roast: Roast): string {
       <div style="display: flex; font-size: 34px; line-height: 1.3; color: #C9D6EE;">“${excerpt}…”</div>
     </div>
   </div>
-  <div style="display: flex; font-family: 'JetBrains Mono'; font-size: 24px; color: #8FA3C8;">get roasted yourself · hottakes.dev</div>
+  <div style="display: flex; font-family: 'JetBrains Mono'; font-size: 24px; color: #8FA3C8;">get roasted yourself · hottakes.iuma.dev</div>
 </div>`;
 }
 
@@ -156,6 +156,6 @@ export function oracleOgHtml(stats: OracleStats): string {
       <div style="display: flex; font-family: 'JetBrains Mono'; font-size: 30px; color: #8FA3C8; margin-top: 12px;">${stats.hits} hits · ${stats.misses} misses · ${stats.pending} pending</div>
     </div>
   </div>
-  <div style="display: flex; font-family: 'JetBrains Mono'; font-size: 24px; color: #8FA3C8;">// the oracle asked us not to publish its record. we publish it. · hottakes.dev</div>
+  <div style="display: flex; font-family: 'JetBrains Mono'; font-size: 24px; color: #8FA3C8;">// the oracle asked us not to publish its record. we publish it. · hottakes.iuma.dev</div>
 </div>`;
 }

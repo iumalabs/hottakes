@@ -22,7 +22,7 @@ export function langPath(lang: Lang, path: string): string {
   return path === "/" ? "/ru/" : `/ru${path}`;
 }
 
-export const CANONICAL_ORIGIN = "https://hottakes.dev";
+export const CANONICAL_ORIGIN = "https://hottakes.iuma.dev";
 
 export function canonicalUrl(lang: Lang, path: string): string {
   return CANONICAL_ORIGIN + langPath(lang, path);
