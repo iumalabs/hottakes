@@ -39,6 +39,54 @@ jobs:
       - name: Verify worker bundles
         run: deno run -A npm:wrangler@latest deploy --dry-run --outdir /tmp/build
 
+  e2e:
+    name: End-to-end tests (Playwright, business-logic coverage gate)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Install dependencies
+        run: deno install --allow-scripts
+
+      - name: Install Playwright chromium
+        run: deno run -A npm:playwright install --with-deps chromium
+
+      - name: Write test-only local dev vars
+        # Not secrets: the Turnstile pair is Cloudflare's public "always
+        # passes" test key/secret (see wrangler dev overrides in
+        # e2e/support/server.ts, which additionally swaps the sitekey for the
+        # universal test one since prod's is hostname-locked). The HMAC
+        # secret only needs to be stable for the lifetime of this job.
+        run: |
+          cat > .dev.vars <<'EOF'
+          TURNSTILE_SECRET=1x0000000000000000000000000000000AA
+          COOKIE_HMAC_SECRET=ci-e2e-run-only-secret
+          EOF
+
+      - name: Run e2e suite (fails on any test failure or <100% route coverage)
+        # CLOUDFLARE_API_TOKEN/ACCOUNT_ID let the isolated `wrangler dev`
+        # process authenticate for the AI binding (D1/KV run in local
+        # emulation and need no auth; AI always proxies to the real account —
+        # see README "Model selection & cost"). The token needs Workers AI
+        # permission in addition to the Workers Scripts/D1/KV edit scopes
+        # already required for deploy — extend it if this job 403s on AI calls.
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: deno task test:e2e
+
+      - name: Upload route coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-route-coverage
+          path: e2e/.artifacts/route-hits.json
+          if-no-files-found: ignore
+
   secret-scan:
     name: Secret scan (gitleaks)
     runs-on: ubuntu-latest
