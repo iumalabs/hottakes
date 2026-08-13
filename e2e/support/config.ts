@@ -15,7 +15,7 @@ export const COVERAGE_HITS_FILE = join(ARTIFACTS_DIR, "route-hits.json");
 /**
  * Cloudflare's universal "always passes, no interaction, any hostname" test
  * sitekey. Production (wrangler.toml TURNSTILE_SITE_KEY) is scoped to
- * hottakes.dev/*.workers.dev and errors (110200 invalid hostname) on
+ * hottakes.iuma.dev/*.workers.dev and errors (110200 invalid hostname) on
  * localhost, so the e2e wrangler dev process overrides it — see server.ts.
  * It pairs with the equally-universal test secret already in .dev.vars
  * (TURNSTILE_SECRET), which accepts any non-empty token regardless of sitekey.

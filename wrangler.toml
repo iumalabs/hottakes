@@ -6,7 +6,7 @@ workers_dev = false
 preview_urls = true
 
 [[routes]]
-pattern = "hottakes.dev"
+pattern = "hottakes.iuma.dev"
 custom_domain = true
 
 # Static assets (CSS, client JS, doodles). Matching paths are served before the Worker.

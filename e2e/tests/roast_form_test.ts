@@ -121,7 +121,7 @@ Deno.test({
   fn: async () => {
     const { context, page } = await newPage();
     try {
-      // Upstream flakiness filed as https://github.com/maksimyugai/hottakes/issues/14
+      // Upstream flakiness filed as https://github.com/iumalabs/hottakes/issues/14
       // (not papered over): the 8B roast model occasionally emits an invalid
       // JSON escape and the request 502s. A repair-and-retry fix has since
       // landed in src/pipeline/parsers.ts, but this loop stays as a cheap

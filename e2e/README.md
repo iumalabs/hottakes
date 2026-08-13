@@ -89,7 +89,7 @@ Two things about production config don't work against `localhost`, so
   instead exercises the real Access-JWT rejection path (`403` on a missing or
   spoofed token) — the more interesting security property to verify in e2e.
 - **`TURNSTILE_SITE_KEY`** — production's sitekey is hostname-locked to
-  `hottakes.dev`/`*.workers.dev` and errors (`110200`) on `localhost`.
+  `hottakes.iuma.dev`/`*.workers.dev` and errors (`110200`) on `localhost`.
   Overridden with Cloudflare's universal always-pass test sitekey
   (`1x00000000000000000000AA`), which pairs with the test secret already in
   `.dev.vars` (`TURNSTILE_SECRET`). This is what makes the real roast happy-path
@@ -107,7 +107,7 @@ not further parallelized/duplicated.
 
 Both of those tests tolerate — and the rate-limit test explicitly documents — a
 known intermittent upstream failure
-([#14](https://github.com/maksimyugai/hottakes/issues/14)): the roast model
+([#14](https://github.com/iumalabs/hottakes/issues/14)): the roast model
 occasionally emits invalid JSON escapes that `extractJson()` couldn't parse,
 producing a 502. Caught live while first authoring these tests, filed separately
 with repro evidence; a repair-and-retry fix for `extractJson()` has since landed

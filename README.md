@@ -1,6 +1,6 @@
 # Hot Takes
 
-> **hottakes.dev** — _We argue. Wanna bet?_
+> **hottakes.iuma.dev** — _We argue. Wanna bet?_
 
 A fully autonomous AI news-opinion portal on Cloudflare Workers. Every day at
 00:00 UTC it harvests Western tech RSS feeds, picks the top story, and publishes
@@ -41,7 +41,7 @@ deno task db:migrate:remote  # apply migrations to the remote D1
 deno task seed               # insert demo issue/prediction/roast (local)
 deno task hooks:install      # enable the git pre-commit hook (lint+fmt+check+test)
 deno task deploy:preview     # wrangler versions upload → preview URL (CI/manual)
-deno task deploy:production  # wrangler deploy → hottakes.dev (CI/manual escape hatch)
+deno task deploy:production  # wrangler deploy → hottakes.iuma.dev (CI/manual escape hatch)
 
 # The normal path is GitHub → Cloudflare Workers Builds; the deploy tasks
 # exist for the Builds dashboard commands and emergencies — see "Deployments".
@@ -113,7 +113,8 @@ visibility.
 
 1. Dashboard → Turnstile → Add site. Widget mode: **Managed**; the widget is
    rendered with `appearance=interaction-only` (invisible unless challenged).
-2. Hostnames: `hottakes.dev` plus your `*.workers.dev` host during development.
+2. Hostnames: `hottakes.iuma.dev` plus your `*.workers.dev` host during
+   development.
 3. Put the **site key** in `wrangler.toml` (`TURNSTILE_SITE_KEY`) and the
    **secret key** in the `TURNSTILE_SECRET` secret.
 
@@ -124,7 +125,7 @@ for production.
 
 1. Zero Trust dashboard → Access → Applications → **Add an application** →
    _Self-hosted_.
-2. Application domain: `hottakes.dev/admin*` — and add the workers.dev URL
+2. Application domain: `hottakes.iuma.dev/admin*` — and add the workers.dev URL
    (`hottakes.<account>.workers.dev/admin*`) as a second domain while
    developing.
 3. Policy: Allow → Include → Emails → your email (one-person policy).
@@ -158,14 +159,14 @@ metadata without pulling in any AI-calling code.
 
 **Bonus (documented, not built):** for a private preview of tomorrow's draft
 issue, create a second Access application in **service auth** mode (Access →
-Service Auth token), scope it to e.g. `hottakes.dev/preview*`, and have the
+Service Auth token), scope it to e.g. `hottakes.iuma.dev/preview*`, and have the
 consumer send `CF-Access-Client-Id`/`CF-Access-Client-Secret`; the Worker would
 verify the resulting JWT the same way with that app's AUD.
 
 ### 6. Deployments (Cloudflare Workers Builds, single Worker)
 
 One Worker (`hottakes`), deployed by Cloudflare's GitHub integration (Workers &
-Pages → hottakes → Settings → Builds → Connect `maksimyugai/hottakes`):
+Pages → hottakes → Settings → Builds → Connect `iumalabs/hottakes`):
 
 | Field                                | Value                                 |
 | ------------------------------------ | ------------------------------------- |
@@ -181,7 +182,7 @@ The Workers Builds image has Node but not Deno, so the commands run Deno through
 its official npm package (`npx -y deno`). `deno task build` also runs
 `deno install`, creating the `node_modules` that wrangler's bundler needs.
 
-- Merge to `main` → `wrangler deploy` → https://hottakes.dev.
+- Merge to `main` → `wrangler deploy` → https://hottakes.iuma.dev.
 - Push any other branch → `wrangler versions upload` → a per-version **preview
   URL** on `*.workers.dev` (`preview_urls = true` in wrangler.toml; the URL
   appears in the build log and on the Versions tab). Same Worker, same bindings
@@ -222,10 +223,10 @@ Required repository secrets (Settings → Secrets and variables → Actions):
 ### 8. Custom domain (manual, owner step)
 
 Deployment targets the default `workers.dev` subdomain only. To attach
-`hottakes.dev`: Dashboard → Workers & Pages → hottakes → Settings → Domains &
-Routes → **Add custom domain**. Canonical URLs, OG tags, RSS and sitemap already
-emit `https://hottakes.dev` (the `.dev` TLD is HSTS-preloaded, so HTTPS-only
-everywhere).
+`hottakes.iuma.dev`: Dashboard → Workers & Pages → hottakes → Settings → Domains
+& Routes → **Add custom domain**. Canonical URLs, OG tags, RSS and sitemap
+already emit `https://hottakes.iuma.dev` (the `.dev` TLD is HSTS-preloaded, so
+HTTPS-only everywhere).
 
 ### 9. Releases (semver via release-please)
 

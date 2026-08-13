@@ -94,7 +94,7 @@ async function maybeTelegram(env: Env, date: string): Promise<boolean> {
 
   const quote = issue.skeptic_en.split(/(?<=[.!?])\s+/)[0]?.slice(0, 200) ?? "";
   const text =
-    `🔥 ${issue.headline_en}\n\n🪦 The Skeptic: “${quote}”\n\nhttps://hottakes.dev/issue/${date}`;
+    `🔥 ${issue.headline_en}\n\n🪦 The Skeptic: “${quote}”\n\nhttps://hottakes.iuma.dev/issue/${date}`;
   const res = await fetch(
     `https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`,
     {

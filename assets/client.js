@@ -162,8 +162,8 @@
       if (shareBtn) {
         shareBtn.addEventListener("click", () => {
           share(
-            scoreText + " hottakes.dev/oracle",
-            "https://hottakes.dev/oracle",
+            scoreText + " hottakes.iuma.dev/oracle",
+            "https://hottakes.iuma.dev/oracle",
             shareBtn,
             oraclePage.dataset.i18nCopied,
           );
@@ -230,7 +230,7 @@
 
   function roastUrl(id) {
     const prefix = lang === "ru" ? "/ru" : "";
-    return "https://hottakes.dev" + prefix + "/roast/" + id;
+    return "https://hottakes.iuma.dev" + prefix + "/roast/" + id;
   }
 
   async function share(text, url, btn, copiedLabel) {
