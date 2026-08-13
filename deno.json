@@ -1,4 +1,5 @@
 {
+  "version": "0.1.0",
   "nodeModulesDir": "auto",
   "imports": {
     "workers-og": "npm:workers-og@0.0.25",
