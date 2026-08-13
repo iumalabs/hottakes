@@ -37,11 +37,17 @@ Deno.test("sitemap: includes every static/issue/roast URL in both locales, exclu
   const xml = await res.text();
 
   for (const path of ["/archive", "/oracle", "/how"]) {
-    assertStringIncludes(xml, `https://hottakes.dev${path}</loc>`);
-    assertStringIncludes(xml, `https://hottakes.dev/ru${path}</loc>`);
+    assertStringIncludes(xml, `https://hottakes.iuma.dev${path}</loc>`);
+    assertStringIncludes(xml, `https://hottakes.iuma.dev/ru${path}</loc>`);
   }
-  assertStringIncludes(xml, "https://hottakes.dev/roast/demo00000001</loc>");
-  assertStringIncludes(xml, "https://hottakes.dev/roast/e2exsscheck1</loc>");
+  assertStringIncludes(
+    xml,
+    "https://hottakes.iuma.dev/roast/demo00000001</loc>",
+  );
+  assertStringIncludes(
+    xml,
+    "https://hottakes.iuma.dev/roast/e2exsscheck1</loc>",
+  );
   assert(
     !xml.includes("/roast/e2ehidden001<"),
     "a hidden roast must never be listed in the public sitemap",

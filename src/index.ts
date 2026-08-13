@@ -39,7 +39,7 @@ app.use(
 
 /* ---------- preview gate (version preview URLs on workers.dev) ---------- */
 
-// Production runs on hottakes.dev; anything served from *.workers.dev is a
+// Production runs on hottakes.iuma.dev; anything served from *.workers.dev is a
 // version preview URL. Previews are never indexed, and when Access is
 // configured (ACCESS_TEAM_DOMAIN + PREVIEW_ACCESS_AUD secret) they require a
 // valid Cloudflare Access JWT.
