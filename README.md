@@ -227,6 +227,20 @@ Routes → **Add custom domain**. Canonical URLs, OG tags, RSS and sitemap alrea
 emit `https://hottakes.dev` (the `.dev` TLD is HSTS-preloaded, so HTTPS-only
 everywhere).
 
+### 9. Releases (semver via release-please)
+
+[`release-please`](https://github.com/googleapis/release-please) tracks
+[Conventional Commits](https://www.conventionalcommits.org/) on `main` and keeps
+a release PR open with the next version bump and changelog. Merging that PR tags
+the release and updates `deno.json`'s `version`. Config lives in
+`release-please-config.json` / `.release-please-manifest.json`; the workflow is
+`.github/workflows/release-please.yml`. No secrets required — it uses the
+default `GITHUB_TOKEN`.
+
+Commit prefixes that drive the version bump: `fix:` → patch, `feat:` → minor,
+`feat!:`/`fix!:` (or a `BREAKING CHANGE:` footer) → major. Everything else
+(`chore:`, `docs:`, `test:`, etc.) is changelog-silent and doesn't bump.
+
 ## Architecture notes
 
 - **Routing** — [Hono](https://hono.dev) with feature sub-routers
