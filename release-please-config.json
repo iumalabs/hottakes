@@ -5,6 +5,8 @@
     ".": {
       "release-type": "simple",
       "package-name": "hottakes",
+      "include-component-in-tag": false,
+      "changelog-path": "CHANGELOG.md",
       "extra-files": [
         {
           "type": "json",

@@ -8,6 +8,15 @@ permissions:
   contents: write
   pull-requests: write
 
+# Serializes overlapping runs instead of racing them — two pushes to main
+# close together can otherwise produce two release-please runs that both
+# compute the same "next version" from a stale manifest, opening a
+# duplicate release PR or failing release creation with "tag already
+# exists" once the first run has already tagged it.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
   release-please:
     runs-on: ubuntu-latest
