@@ -39,7 +39,7 @@ deno task check:ai           # invariant: zero AI imports on user render paths
 deno task db:migrate:local   # apply migrations to the local D1
 deno task db:migrate:remote  # apply migrations to the remote D1
 deno task seed               # insert demo issue/prediction/roast (local)
-deno task hooks:install      # enable the git pre-commit hook (lint+fmt+check+test)
+deno task hooks:install      # enable the git pre-commit hook (gitleaks+lint+fmt+check+test)
 deno task deploy:preview     # wrangler versions upload → preview URL (CI/manual)
 deno task deploy:production  # wrangler deploy → hottakes.iuma.dev (CI/manual escape hatch)
 
@@ -208,10 +208,16 @@ unindexed.
     `wrangler dev` (real D1/KV emulation, real Workers AI calls). Gates the PR
     on both test pass/fail and 100% business-route coverage — see
     `e2e/README.md`.
-  - `secret-scan` (gitleaks, full history), `sast` (semgrep), `codeql`.
+  - `sast` (semgrep), `codeql`.
 - **Merges to `main`**: Cloudflare Workers Builds deploys production (section
   6); `.github/workflows/migrate.yml` applies D1 migrations when `migrations/**`
   changed.
+- **Secret scanning (gitleaks)** runs locally via the pre-commit hook
+  (`deno
+  task hooks:install`), not in CI — install gitleaks
+  (https://github.com/gitleaks/gitleaks#installing) so
+  `gitleaks protect
+  --staged` gates each commit.
 
 Required repository secrets (Settings → Secrets and variables → Actions):
 
