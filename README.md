@@ -343,3 +343,7 @@ test/               parsers, access-jwt, router, i18n, rate limiter, feed parser
 e2e/                Playwright/Deno e2e suite + 100% business-route coverage
                     gate (`deno task test:e2e`) — see e2e/README.md
 ```
+
+## License
+
+[GNU Affero General Public License v3.0](LICENSE)
