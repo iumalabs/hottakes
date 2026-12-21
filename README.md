@@ -282,12 +282,12 @@ Commit prefixes that drive the version bump: `fix:` → patch, `feat:` → minor
 | Use                      | Model                                      | Why                                                |
 | ------------------------ | ------------------------------------------ | -------------------------------------------------- |
 | Editorial (≤5 calls/day) | `@cf/meta/llama-3.3-70b-instruct-fp8-fast` | best persona quality per neuron; volume negligible |
-| Roasts (user volume)     | `@cf/meta/llama-3.1-8b-instruct-fp8`       | cheap + fast; prompt carries the style             |
+| Roasts (user volume)     | `@cf/meta/llama-3.3-70b-instruct-fp8-fast` | the cheap 8B model is gone; prompt carries style   |
 
 > The spec's original `@cf/meta/llama-3.1-8b-instruct` was deprecated by
-> Cloudflare on 2026-05-30; the fp8 variant is the drop-in replacement. If roast
-> quality disappoints, switch `ROAST_MODEL` to `EDITORIAL_MODEL` in
-> `src/ai/models.ts` (one line).
+> Cloudflare on 2026-05-30, and its fp8 variant on 2026-11-20 (Workers AI
+> answers it with 410). Roasts now use `EDITORIAL_MODEL`. A cheaper model from
+> the catalog can replace it: `ROAST_MODEL` in `src/ai/models.ts` (one line).
 
 Guardrails: `max_tokens` on every call; AI Gateway caching; KV roast cache by
 normalized input hash (duplicates cost zero); global cap 500 roasts/day; 5
@@ -297,10 +297,13 @@ roasts/hour per visitor.
 on ~1k-token prompts / ~0.4k-token outputs for roasts and ~4k/3k for editorial
 calls):
 
-| Load           | Editorial (70B) | Roasts (8B)        | Total          | Free tier |
-| -------------- | --------------- | ------------------ | -------------- | --------- |
-| 100 roasts/day | ~4 calls ≈ 500  | ~100 calls ≈ 400   | **~900/day**   | ~9%       |
-| 500 roasts/day | ~4 calls ≈ 500  | ~500 calls ≈ 2,000 | **~2,500/day** | ~25%      |
+| Load           | Editorial (70B) | Roasts (70B)        | Total           | Free tier |
+| -------------- | --------------- | ------------------- | --------------- | --------- |
+| 100 roasts/day | ~4 calls ≈ 500  | ~100 calls ≈ 2,500  | **~3,000/day**  | ~30%      |
+| 500 roasts/day | ~4 calls ≈ 500  | ~500 calls ≈ 12,500 | **~13,000/day** | ~130%     |
+
+At the 500/day cap, roasts on the 70B model go past the free tier. The roast
+estimate uses the editorial ratio: ~500 neurons for ~28k tokens.
 
 Real-world duplicate submissions + gateway caching push roast cost below these
 numbers.
