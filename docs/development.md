@@ -40,6 +40,13 @@ COOKIE_HMAC_SECRET=local-dev-secret
 
 ## CI/CD (GitHub Actions)
 
+Jobs run on the self-hosted runners from
+[maksimyugai/github-runners](https://github.com/maksimyugai/github-runners): CI
+and release-please on the `general` pool, semgrep on `docker` (it uses
+`docker run`), D1 migrations on `deploy`. Pull requests from forks fall back to
+GitHub-hosted runners, and their runs need approval (Settings → Actions →
+General → "Require approval for all external contributors").
+
 - **Pull requests to `main`** run `.github/workflows/ci.yml`:
   - `static-analysis` — formatting, lint, typecheck (worker + client), the
     AI-isolation check, `test/` unit tests, a dry-run bundle.

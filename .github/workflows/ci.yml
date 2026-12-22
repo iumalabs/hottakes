@@ -1,3 +1,9 @@
+# Jobs run on the self-hosted runners from maksimyugai/github-runners.
+# runs-on falls back to a GitHub-hosted runner for pull_request runs from a
+# fork (this repo is public): the self-hosted runners have passwordless sudo
+# and are shared with other repos, so a fork PR's code must never execute
+# there. GitHub reads runs-on from the PR itself, so the real protection is
+# the "require approval for all external contributors" setting on this repo.
 name: CI
 
 on:
@@ -10,7 +16,7 @@ permissions:
 jobs:
   static-analysis:
     name: Static analysis
-    runs-on: ubuntu-latest
+    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || fromJSON('["self-hosted", "general"]') }}
     steps:
       - uses: actions/checkout@v7
 
@@ -41,7 +47,7 @@ jobs:
 
   e2e:
     name: End-to-end tests (Playwright, business-logic coverage gate)
-    runs-on: ubuntu-latest
+    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || fromJSON('["self-hosted", "general"]') }}
     steps:
       - uses: actions/checkout@v7
 
@@ -89,14 +95,14 @@ jobs:
 
   sast:
     name: Security analysis (semgrep)
-    runs-on: ubuntu-latest
-    container:
-      image: semgrep/semgrep
+    # The docker tier is needed for `docker run`.
+    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || fromJSON('["self-hosted", "docker"]') }}
     steps:
       - uses: actions/checkout@v7
 
       - name: Semgrep scan
         run: >-
+          docker run --rm -v "$PWD:/src" -w /src semgrep/semgrep
           semgrep scan
           --config p/security-audit
           --config p/secrets
@@ -106,7 +112,7 @@ jobs:
 
   codeql:
     name: CodeQL analysis
-    runs-on: ubuntu-latest
+    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || fromJSON('["self-hosted", "general"]') }}
     permissions:
       contents: read
       actions: read
