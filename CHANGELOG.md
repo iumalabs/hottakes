@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/iumalabs/hottakes/compare/v0.2.0...v0.3.0) (2026-12-22)
+
+
+### Features
+
+* show the deployed version in the footer ([#40](https://github.com/iumalabs/hottakes/issues/40)) ([7907a22](https://github.com/iumalabs/hottakes/commit/7907a224726673b59eb4d0d135a4c8e097bb5314))
+
 ## [0.2.0](https://github.com/iumalabs/hottakes/compare/v0.1.0...v0.2.0) (2026-12-22)
 
 
