@@ -7,6 +7,7 @@ import { verifyTurnstile } from "../lib/turnstile.ts";
 import { getCounter, incrCounter, overLimit, sha256Hex } from "../lib/kv.ts";
 import { aiChat } from "../ai/gateway.ts";
 import { ROAST_MODEL } from "../ai/models.ts";
+import { roastIsSafe } from "../ai/roastSafety.ts";
 import { roastUser } from "../ai/prompts.ts";
 import { getPrompt } from "../lib/prompts.ts";
 import { parseRoast } from "../pipeline/parsers.ts";
@@ -99,16 +100,29 @@ api.post("/roast", async (c) => {
     }, 429);
   }
 
-  let roast: { roast: string; score: number; safe: boolean };
+  // Clef Flash decides first, so an unsafe submission costs no roast. If the
+  // check itself fails, the roast model's own "safe" flag still applies.
+  let safe = true;
   try {
-    const raw = await aiChat(c.env, ROAST_MODEL, [
-      { role: "system", content: await getPrompt(c.env, "roast") },
-      { role: "user", content: roastUser(text, lang) },
-    ], { maxTokens: 500, temperature: 0.85 });
-    roast = parseRoast(raw);
+    safe = await roastIsSafe(c.env, text);
   } catch (e) {
-    console.error("roast generation failed", e);
-    return c.json({ error: "ai", message: t(lang, "roast.error") }, 502);
+    console.error("roast safety check failed", e);
+  }
+
+  let roast: { roast: string; score: number; safe: boolean };
+  if (!safe) {
+    roast = { roast: "", score: 0, safe: false };
+  } else {
+    try {
+      const raw = await aiChat(c.env, ROAST_MODEL, [
+        { role: "system", content: await getPrompt(c.env, "roast") },
+        { role: "user", content: roastUser(text, lang) },
+      ], { maxTokens: 800, temperature: 0.85 });
+      roast = parseRoast(raw);
+    } catch (e) {
+      console.error("roast generation failed", e);
+      return c.json({ error: "ai", message: t(lang, "roast.error") }, 502);
+    }
   }
 
   if (!roast.safe) {

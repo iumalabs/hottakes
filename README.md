@@ -279,31 +279,44 @@ Commit prefixes that drive the version bump: `fix:` → patch, `feat:` → minor
 
 ## Model selection & cost
 
-| Use                      | Model                                      | Why                                                |
-| ------------------------ | ------------------------------------------ | -------------------------------------------------- |
-| Editorial (≤5 calls/day) | `@cf/meta/llama-3.3-70b-instruct-fp8-fast` | best persona quality per neuron; volume negligible |
-| Roasts (user volume)     | `@cf/meta/llama-3.3-70b-instruct-fp8-fast` | the cheap 8B model is gone; prompt carries style   |
+| Use                                   | Model                       | Why                                                        |
+| ------------------------------------- | --------------------------- | ---------------------------------------------------------- |
+| Editorial text (≤5 calls/day), roasts | `@cf/openai/gpt-oss-120b`   | best text among the free-allocation models; cheap per call |
+| Roast safety, prediction verdicts     | `@cf/cloudflare/clef-flash` | typed decision with probabilities, no label to parse       |
 
-> The spec's original `@cf/meta/llama-3.1-8b-instruct` was deprecated by
-> Cloudflare on 2026-05-30, and its fp8 variant on 2026-11-20 (Workers AI
-> answers it with 410). Roasts now use `EDITORIAL_MODEL`. A cheaper model from
-> the catalog can replace it: `ROAST_MODEL` in `src/ai/models.ts` (one line).
+> Chosen on 2026-12-22 by running the issue and roast prompts (and slangbot's
+> entry) on the models open to the Workers AI free allocation (not marked
+> "Workers Paid"). `qwen3.8-27b` and `glm-4.7-flash` took over 60 s on a full
+> issue, and `gemma-4-26b` spent the whole token budget on hidden reasoning.
+> `llama-3.3-70b-instruct-fp8-fast` wrote flatter text and cost more per call.
+> gpt-oss always reasons: calls set `reasoning_effort: "low"`, and `max_tokens`
+> leaves room for it. The 8B Llama the roasts used was removed from Workers AI
+> on 2026-11-20.
+
+**Clef Flash decides, the chat model writes.**
+
+- Roasts: Clef Flash scores the submission first. Below 0.5 for "safe" it gets
+  the deflection, and no roast is written. If the check fails, the roast model's
+  own `safe` flag still applies.
+- Verdicts: with no headlines since the prediction the status is `unverifiable`,
+  no model asked. Otherwise Clef Flash chooses hit, miss or unverifiable, and
+  its ruling counts at 0.5 probability or above. The chat model then writes the
+  sentence for that status. Below 0.5, or if Clef Flash fails, the chat model
+  decides, as before.
 
 Guardrails: `max_tokens` on every call; AI Gateway caching; KV roast cache by
 normalized input hash (duplicates cost zero); global cap 500 roasts/day; 5
 roasts/hour per visitor.
 
-**Expected neurons/day** (Workers AI free tier: 10,000/day. Approximate, based
-on ~1k-token prompts / ~0.4k-token outputs for roasts and ~4k/3k for editorial
-calls):
+**Neurons/day** (Workers AI free allocation: 10,000/day, shared by every project
+on the account). Measured on 2026-12-22: picking the story ~100 neurons, a
+prediction ~50; an issue is of the same order. A roast is ~400 tokens in and
+~120 out, about 20 neurons. Clef Flash costs well under 1 neuron per call.
 
-| Load           | Editorial (70B) | Roasts (70B)        | Total           | Free tier |
-| -------------- | --------------- | ------------------- | --------------- | --------- |
-| 100 roasts/day | ~4 calls ≈ 500  | ~100 calls ≈ 2,500  | **~3,000/day**  | ~30%      |
-| 500 roasts/day | ~4 calls ≈ 500  | ~500 calls ≈ 12,500 | **~13,000/day** | ~130%     |
-
-At the 500/day cap, roasts on the 70B model go past the free tier. The roast
-estimate uses the editorial ratio: ~500 neurons for ~28k tokens.
+| Load           | Editorial | Roasts              | Total           | Free allocation |
+| -------------- | --------- | ------------------- | --------------- | --------------- |
+| 100 roasts/day | ≈ 300     | ~100 calls ≈ 2,000  | **~2,300/day**  | ~23%            |
+| 500 roasts/day | ≈ 300     | ~500 calls ≈ 10,000 | **~10,300/day** | ~103%           |
 
 Real-world duplicate submissions + gateway caching push roast cost below these
 numbers.

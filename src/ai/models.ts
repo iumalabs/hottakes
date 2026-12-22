@@ -1,10 +1,16 @@
 /**
  * Model selection (see README cost notes).
- * - Editorial pipeline (≤5 calls/day): 70B fast — best persona quality per neuron.
- * - Roasts (user-driven volume): the same 70B model. The cheap 8B model was
- *   removed from Workers AI; a cheaper one can replace it here (one line).
+ * - Text (editorial pipeline and roasts): gpt-oss-120b with low reasoning
+ *   effort. Of the models open to the Workers AI free allocation it wrote the
+ *   best issues and roasts in a side-by-side test (2026-12-22), and it costs
+ *   less per call than the Llama 3.3 70B it replaced.
+ * - Decisions (roast safety, prediction verdicts): Clef Flash. It answers
+ *   typed questions with probabilities, so there is no label to parse.
  */
-export const EDITORIAL_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
-// Note: @cf/meta/llama-3.1-8b-instruct was deprecated by Cloudflare on
-// 2026-05-30, and its fp8 variant on 2026-11-20: Workers AI answers it with 410.
+export const EDITORIAL_MODEL = "@cf/openai/gpt-oss-120b";
+// The 8B Llama the roasts used was removed from Workers AI on 2026-11-20.
 export const ROAST_MODEL = EDITORIAL_MODEL;
+export const DECISION_MODEL = "@cf/cloudflare/clef-flash";
+
+/** gpt-oss requires a reasoning effort; "low" keeps the hidden reasoning short. */
+export const REASONING_EFFORT = "low";
