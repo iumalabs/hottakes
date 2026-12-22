@@ -1,5 +1,6 @@
 import type { Child } from "hono/jsx";
 import type { Lang } from "../types.ts";
+import config from "../../deno.json" with { type: "json" };
 import { CANONICAL_ORIGIN, canonicalUrl, langPath, t } from "../lib/i18n.ts";
 
 export interface LayoutProps {
@@ -119,7 +120,7 @@ export function Layout(o: LayoutProps) {
             <a href="https://hottakes.dev">hottakes.dev</a>
           </p>
           <p class="mono footer-copyright">
-            © {new Date().getUTCFullYear()} Hot Takes
+            © {new Date().getUTCFullYear()} Hot Takes · v{config.version}
           </p>
         </footer>
         <script src="/client.js" defer></script>
