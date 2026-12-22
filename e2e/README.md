@@ -98,12 +98,12 @@ Two things about production config don't work against `localhost`, so
 ## AI calls are real, not mocked
 
 `POST /api/roast` hits the real Workers AI binding (local `wrangler dev` always
-proxies AI to your Cloudflare account — see the README's "Model selection &
-cost" section). The suite makes exactly **6** real calls total: 1 in the roast
-happy-path test, 5 in the rate-limit test (the 6th request in that test is
-expected to be blocked _before_ reaching AI). Negligible against the free tier,
-but it's why those two test files are the slow part of the run and why they're
-not further parallelized/duplicated.
+proxies AI to your Cloudflare account — see docs/architecture.md "Model
+selection & cost" section). The suite makes exactly **6** real calls total: 1 in
+the roast happy-path test, 5 in the rate-limit test (the 6th request in that
+test is expected to be blocked _before_ reaching AI). Negligible against the
+free tier, but it's why those two test files are the slow part of the run and
+why they're not further parallelized/duplicated.
 
 Both of those tests tolerate — and the rate-limit test explicitly documents — a
 known intermittent upstream failure

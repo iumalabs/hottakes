@@ -71,7 +71,7 @@ jobs:
         # CLOUDFLARE_API_TOKEN/ACCOUNT_ID let the isolated `wrangler dev`
         # process authenticate for the AI binding (D1/KV run in local
         # emulation and need no auth; AI always proxies to the real account —
-        # see README "Model selection & cost"). The token needs Workers AI
+        # see docs/architecture.md "Model selection & cost"). The token needs Workers AI
         # permission in addition to the Workers Scripts/D1/KV edit scopes
         # already required for deploy — extend it if this job 403s on AI calls.
         env:
