@@ -1,5 +1,5 @@
 /**
- * Model selection (see README cost notes).
+ * Model selection (see docs/architecture.md, "Model selection & cost").
  * - Text (editorial pipeline and roasts): gpt-oss-120b with low reasoning
  *   effort. Of the models open to the Workers AI free allocation it wrote the
  *   best issues and roasts in a side-by-side test (2026-12-22), and it costs
