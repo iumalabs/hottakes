@@ -28,6 +28,7 @@
       "node_modules/",
       ".wrangler/",
       "assets/doodles/",
+      "CHANGELOG.md",
       "e2e/.state/",
       "e2e/.artifacts/"
     ]
