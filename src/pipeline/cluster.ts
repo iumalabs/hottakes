@@ -14,7 +14,7 @@ export async function clusterTopStory(
   const raw = await aiChat(env, EDITORIAL_MODEL, [
     { role: "system", content: await getPrompt(env, "cluster") },
     { role: "user", content: clusterUser(pool) },
-  ], { maxTokens: 400, temperature: 0.2 });
+  ], { maxTokens: 800, temperature: 0.2 });
   const cluster = parseCluster(raw, pool.length);
   return { cluster, storyItems: cluster.item_indices.map((i) => pool[i]) };
 }

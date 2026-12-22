@@ -1,4 +1,5 @@
 import type { Env } from "../types.ts";
+import { REASONING_EFFORT } from "./models.ts";
 
 export interface ChatMessage {
   role: "system" | "user" | "assistant";
@@ -20,6 +21,7 @@ export async function aiChat(
     messages,
     max_tokens: opts.maxTokens,
     temperature: opts.temperature ?? 0.7,
+    reasoning_effort: REASONING_EFFORT,
   };
   let result: unknown;
   if (env.AI_GATEWAY) {

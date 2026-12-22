@@ -22,7 +22,7 @@ export async function maybePredict(env: Env, date: string): Promise<boolean> {
   const raw = await aiChat(env, EDITORIAL_MODEL, [
     { role: "system", content: await getPrompt(env, "predict") },
     { role: "user", content: predictUser(week.results) },
-  ], { maxTokens: 400, temperature: 0.8 });
+  ], { maxTokens: 800, temperature: 0.8 });
   const p = parsePrediction(raw);
 
   const issue = await env.DB.prepare("SELECT id FROM issues WHERE date = ?")

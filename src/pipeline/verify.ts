@@ -4,6 +4,7 @@ import { EDITORIAL_MODEL } from "../ai/models.ts";
 import { verifyUser } from "../ai/prompts.ts";
 import { getPrompt } from "../lib/prompts.ts";
 import { parseVerdict } from "./parsers.ts";
+import { decideVerdict } from "./verdict.ts";
 
 /**
  * Resolve every pending prediction whose due date has passed, using the
@@ -19,11 +20,22 @@ export async function verifyDue(env: Env, date: string): Promise<number> {
       "SELECT title, summary FROM harvest WHERE date > ? AND date <= ? ORDER BY id DESC LIMIT 80",
     ).bind(pred.made_at, date).all<{ title: string; summary: string }>();
 
+    // Clef Flash rules first; the chat model then only explains the ruling.
+    const decided = await decideVerdict(env, pred, evidence.results);
     const raw = await aiChat(env, EDITORIAL_MODEL, [
       { role: "system", content: await getPrompt(env, "verify") },
-      { role: "user", content: verifyUser(pred.text_en, evidence.results) },
-    ], { maxTokens: 400, temperature: 0.1 });
+      {
+        role: "user",
+        content: verifyUser(pred.text_en, evidence.results, decided),
+      },
+    ], { maxTokens: 800, temperature: 0.1 });
     const v = parseVerdict(raw);
+    if (decided && v.status !== decided) {
+      console.warn(
+        `verdict text says ${v.status}, Clef Flash ruled ${decided}`,
+      );
+      v.status = decided;
+    }
 
     await env.DB.prepare(
       "UPDATE predictions SET status = ?, verdict_en = ?, verdict_ru = ?, checked_at = ? WHERE id = ?",
