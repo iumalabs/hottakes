@@ -16,7 +16,7 @@ permissions:
 jobs:
   static-analysis:
     name: Static analysis
-    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || fromJSON('["self-hosted", "general"]') }}
+    runs-on: ${{ ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) || vars.RUNNER_MODE == 'hosted') && 'ubuntu-latest' || fromJSON('["self-hosted", "general"]') }}
     steps:
       - uses: actions/checkout@v7
 
@@ -47,7 +47,7 @@ jobs:
 
   e2e:
     name: End-to-end tests (Playwright, business-logic coverage gate)
-    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || fromJSON('["self-hosted", "general"]') }}
+    runs-on: ${{ ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) || vars.RUNNER_MODE == 'hosted') && 'ubuntu-latest' || fromJSON('["self-hosted", "general"]') }}
     steps:
       - uses: actions/checkout@v7
 
@@ -96,7 +96,7 @@ jobs:
   sast:
     name: Security analysis (semgrep)
     # The docker tier is needed for `docker run`.
-    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || fromJSON('["self-hosted", "docker"]') }}
+    runs-on: ${{ ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) || vars.RUNNER_MODE == 'hosted') && 'ubuntu-latest' || fromJSON('["self-hosted", "docker"]') }}
     steps:
       - uses: actions/checkout@v7
 
@@ -112,7 +112,7 @@ jobs:
 
   codeql:
     name: CodeQL analysis
-    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || fromJSON('["self-hosted", "general"]') }}
+    runs-on: ${{ ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) || vars.RUNNER_MODE == 'hosted') && 'ubuntu-latest' || fromJSON('["self-hosted", "general"]') }}
     permissions:
       contents: read
       actions: read
