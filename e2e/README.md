@@ -117,6 +117,11 @@ calls succeeding with no 502s. The tolerance stays in these two tests anyway: it
 costs nothing when the bug doesn't fire, and keeps the suite from flaking again
 if a different malformed-output shape slips through in the future.
 
+Pull requests of Dependabot run without Workers AI, because GitHub gives them no
+repository secrets. There the roast happy-path test is skipped, and the
+rate-limit test gets a 502 for every call that reaches AI. All other tests run
+as usual.
+
 ## Known gap: admin UI isn't click-tested
 
 `/admin` is gated by a real Cloudflare Access JWT, cryptographically verified

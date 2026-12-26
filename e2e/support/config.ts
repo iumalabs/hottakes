@@ -28,3 +28,11 @@ export const TURNSTILE_TEST_SITEKEY = "1x00000000000000000000AA";
  * instead of the 503 "not configured" fallback. Never a real Access app.
  */
 export const ADMIN_ACCESS_AUD = "e2e-test-aud-000";
+
+/**
+ * Pull requests of Dependabot get no repository secrets, and without a token
+ * wrangler dev stops because it cannot connect the AI binding. Such a run goes
+ * without Workers AI. Outside CI wrangler uses its own login.
+ */
+export const HAS_WORKERS_AI = !Deno.env.get("CI") ||
+  Boolean(Deno.env.get("CLOUDFLARE_API_TOKEN"));
