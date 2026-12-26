@@ -2,6 +2,7 @@
 import {
   ADMIN_ACCESS_AUD,
   BASE_URL,
+  HAS_WORKERS_AI,
   PERSIST_DIR,
   PORT,
   ROOT,
@@ -50,6 +51,9 @@ async function pump(
 
 /** Starts wrangler dev and resolves once it reports readiness (or rejects on timeout). */
 export async function startServer(): Promise<RunningServer> {
+  if (!HAS_WORKERS_AI) {
+    console.log("[e2e] no CLOUDFLARE_API_TOKEN: running without Workers AI");
+  }
   const command = new Deno.Command("deno", {
     args: [
       "run",
@@ -69,6 +73,7 @@ export async function startServer(): Promise<RunningServer> {
       // universal always-pass test sitekey for this run only.
       "--var",
       `TURNSTILE_SITE_KEY:${TURNSTILE_TEST_SITEKEY}`,
+      ...(HAS_WORKERS_AI ? [] : ["--local"]),
     ],
     cwd: ROOT,
     stdout: "piped",

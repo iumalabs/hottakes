@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "@std/assert";
-import { BASE_URL } from "../support/config.ts";
+import { BASE_URL, HAS_WORKERS_AI } from "../support/config.ts";
 import { newPage } from "../support/browser.ts";
 import { postJson } from "../support/http.ts";
 
@@ -118,6 +118,8 @@ Deno.test("roast permalink: unknown id 404s", async () => {
 Deno.test({
   name:
     "roast happy path: real submission through the browser gets rated and shareable",
+  // Needs a real answer of the model.
+  ignore: !HAS_WORKERS_AI,
   fn: async () => {
     const { context, page } = await newPage();
     try {
